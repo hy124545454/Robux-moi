@@ -130,7 +130,10 @@
     async initAuthSession() {
       state.cloudMode = Boolean(Supa && Supa.isConfigured());
       if (state.cloudMode) {
-        Supa.captureOAuthHashIfPresent();
+        const hashRes = Supa.captureOAuthHashIfPresent();
+        if (hashRes && hashRes.recovery) {
+          state.pendingPasswordRecovery = true;
+        }
         await this.syncFromCloud();
         return;
       }
@@ -395,6 +398,67 @@
       state.currentUser = null;
       await saveEncryptedSession(null);
       notify();
+    },
+
+    async requestPasswordResetOtp(email) {
+      const cleanEmail = String(email || '').trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+        return { ok: false, error: 'Địa chỉ Gmail / Email không hợp lệ.' };
+      }
+
+      if (state.cloudMode && Supa) {
+        const res = await Supa.sendPasswordResetOtp(cleanEmail);
+        if (!res.ok) return res;
+        return { ok: true, mode: 'cloud' };
+      }
+
+      // Local Demo fallback OTP
+      const users = loadUsersDb();
+      const found = users.find((u) => u.email === cleanEmail);
+      if (!found) {
+        return { ok: false, error: 'Không tìm thấy tài khoản với email này.' };
+      }
+      const demoOtp = String(Math.floor(100000 + Math.random() * 900000));
+      sessionStorage.setItem('khanghy_demo_otp', JSON.stringify({ email: cleanEmail, otp: demoOtp, exp: Date.now() + 300000 }));
+      return { ok: true, mode: 'demo', demoOtp };
+    },
+
+    async confirmPasswordResetOtp(email, otpCode, newPassword) {
+      const cleanEmail = String(email || '').trim().toLowerCase();
+      const cleanOtp = String(otpCode || '').trim();
+      if (!cleanOtp || cleanOtp.length < 6) {
+        return { ok: false, error: 'Vui lòng nhập đủ mã OTP gồm 6 chữ số.' };
+      }
+      if (!newPassword || newPassword.length < 8) {
+        return { ok: false, error: 'Mật khẩu mới phải có tối thiểu 8 ký tự.' };
+      }
+
+      if (state.cloudMode && Supa) {
+        const res = await Supa.verifyResetOtpAndSetPassword(cleanEmail, cleanOtp, newPassword);
+        if (!res.ok) return res;
+        await this.syncFromCloud();
+        return { ok: true };
+      }
+
+      // Local Demo fallback verification
+      try {
+        const saved = JSON.parse(sessionStorage.getItem('khanghy_demo_otp') || '{}');
+        if (saved.email !== cleanEmail || saved.otp !== cleanOtp || Date.now() > saved.exp) {
+          return { ok: false, error: 'Mã OTP không đúng hoặc đã hết hạn.' };
+        }
+        const users = loadUsersDb();
+        const found = users.find((u) => u.email === cleanEmail);
+        if (!found) return { ok: false, error: 'Không tìm thấy tài khoản.' };
+        const hashed = await Sec.hashPassword(newPassword);
+        found.passwordSalt = hashed.salt;
+        found.passwordHash = hashed.hash;
+        found.hashAlgo = hashed.algo;
+        saveUsersDb(users);
+        sessionStorage.removeItem('khanghy_demo_otp');
+        return { ok: true };
+      } catch {
+        return { ok: false, error: 'Không thể xác minh mã OTP.' };
+      }
     },
 
     async wipeAllPersonalData() {

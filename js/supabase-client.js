@@ -162,6 +162,7 @@
     const access_token = params.get('access_token');
     const refresh_token = params.get('refresh_token');
     const expires_in = Number(params.get('expires_in') || 3600);
+    const type = params.get('type') || '';
     if (access_token) {
       saveJwt({
         access_token,
@@ -170,7 +171,7 @@
       });
       // Clean sensitive token from browser address bar immediately
       window.history.replaceState(null, document.title, window.location.pathname + window.location.search);
-      return true;
+      return type === 'recovery' ? { recovery: true } : true;
     }
     return false;
   }
@@ -237,6 +238,64 @@
       await apiFetch('/auth/v1/logout', { method: 'POST' }, true);
     }
     saveJwt(null);
+  }
+
+  // Forgot Password Step 1: Send Recovery OTP to Gmail via Supabase Auth
+  async function sendPasswordResetOtp(email) {
+    const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    const redirectTo = isLocal ? 'https://new-robux.vercel.app/' : window.location.origin + '/';
+    const res = await apiFetch(
+      `/auth/v1/recover?redirect_to=${encodeURIComponent(redirectTo)}`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ email })
+      },
+      false
+    );
+    if (!res.ok) return res;
+    return { ok: true };
+  }
+
+  // Forgot Password Step 2: Verify 6-digit OTP & set new password
+  async function verifyResetOtpAndSetPassword(email, otpCode, newPassword) {
+    const verifyRes = await apiFetch(
+      '/auth/v1/verify',
+      {
+        method: 'POST',
+        body: JSON.stringify({
+          email,
+          token: String(otpCode || '').trim(),
+          type: 'recovery'
+        })
+      },
+      false
+    );
+    if (!verifyRes.ok || !verifyRes.data || !verifyRes.data.access_token) {
+      return {
+        ok: false,
+        error: (verifyRes && verifyRes.error) || 'Mã OTP không đúng hoặc đã hết hạn.'
+      };
+    }
+
+    const token = verifyRes.data.access_token;
+    saveJwt({
+      access_token: token,
+      refresh_token: verifyRes.data.refresh_token || '',
+      expires_at: Date.now() + Number(verifyRes.data.expires_in || 3600) * 1000
+    });
+
+    const updateRes = await apiFetch(
+      '/auth/v1/user',
+      {
+        method: 'PUT',
+        body: JSON.stringify({ password: newPassword })
+      },
+      true
+    );
+    if (!updateRes.ok) {
+      return { ok: false, error: updateRes.error || 'Không thể cập nhật mật khẩu mới.' };
+    }
+    return { ok: true };
   }
 
   async function getCurrentProfile() {
@@ -419,6 +478,19 @@
     );
   }
 
+  async function updatePasswordDirect(newPassword) {
+    const res = await apiFetch(
+      '/auth/v1/user',
+      {
+        method: 'PUT',
+        body: JSON.stringify({ password: newPassword })
+      },
+      true
+    );
+    if (!res.ok) return { ok: false, error: res.error || 'Không thể cập nhật mật khẩu mới.' };
+    return { ok: true };
+  }
+
   global.KhangHySupabase = {
     getConfig,
     isConfigured,
@@ -430,6 +502,9 @@
     signUpEmail,
     signInEmail,
     signOut,
+    sendPasswordResetOtp,
+    verifyResetOtpAndSetPassword,
+    updatePasswordDirect,
     getCurrentProfile,
     updateRobloxUsername,
     fetchPackages,

@@ -684,6 +684,116 @@
       return;
     }
 
+    if (uiState.authTab === 'forgot') {
+      title.textContent = '🔑 Quên mật khẩu — Gửi mã OTP về Gmail';
+      body.innerHTML = `
+        <div class="safety-alert">
+          <span style="font-size: 1.1rem;">📧</span>
+          <div>
+            <strong>Khôi phục mật khẩu qua Gmail OTP:</strong> Nhập địa chỉ Gmail đã đăng ký để nhận mã xác thực <strong>6 số (OTP)</strong>, sau đó nhập mã và đặt mật khẩu mới ngay tại đây.
+          </div>
+        </div>
+
+        <form id="forgotSendOtpForm">
+          <div class="form-group">
+            <label for="forgotEmailInput">Địa chỉ Gmail đã đăng ký *</label>
+            <div style="display: flex; gap: 8px;">
+              <input type="email" id="forgotEmailInput" class="input-field" placeholder="ban@gmail.com" required style="flex: 1;" />
+              <button type="submit" class="btn btn-primary btn-sm" id="sendOtpBtn">Gửi mã OTP</button>
+            </div>
+          </div>
+        </form>
+
+        <div id="forgotOtpStatus" style="font-size: 0.82rem; font-weight: 700; margin-bottom: 12px;"></div>
+
+        <form id="forgotVerifyForm" style="display: none; padding-top: 12px; border-top: 1.5px dashed var(--border-subtle);">
+          <div class="form-group">
+            <label for="forgotOtpInput">Mã OTP 6 số trong Gmail *</label>
+            <input type="text" id="forgotOtpInput" class="input-field" placeholder="VD: 123456" maxlength="8" required style="font-family: var(--font-mono); font-size: 1.05rem; letter-spacing: 0.14em;" />
+          </div>
+          <div class="form-group">
+            <label for="forgotNewPwInput">Mật khẩu mới (tối thiểu 8 ký tự) *</label>
+            <input type="password" id="forgotNewPwInput" class="input-field" placeholder="Nhập mật khẩu mới..." required autocomplete="new-password" />
+            <div id="forgotPwStrength" style="font-size: 0.76rem; font-weight: 700; margin-top: 5px;"></div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block btn-lg" id="confirmResetBtn">
+            🎀 Xác nhận OTP &amp; Đổi mật khẩu
+          </button>
+        </form>
+
+        <button type="button" class="btn btn-secondary btn-block btn-sm" id="backFromForgotBtn" style="margin-top: 12px;">
+          ← Quay lại Đăng nhập
+        </button>
+      `;
+
+      const emailInput = body.querySelector('#forgotEmailInput');
+      const sendBtn = body.querySelector('#sendOtpBtn');
+      const statusEl = body.querySelector('#forgotOtpStatus');
+      const verifyForm = body.querySelector('#forgotVerifyForm');
+      const newPwInput = body.querySelector('#forgotNewPwInput');
+      const pwMeter = body.querySelector('#forgotPwStrength');
+
+      newPwInput.addEventListener('input', () => {
+        const ev = Sec.evaluatePasswordStrength(newPwInput.value);
+        pwMeter.textContent = newPwInput.value ? `Độ mạnh mật khẩu: ${ev.label}` : '';
+        pwMeter.style.color = ev.color;
+      });
+
+      body.querySelector('#forgotSendOtpForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = emailInput.value.trim();
+        sendBtn.disabled = true;
+        sendBtn.textContent = 'Đang gửi...';
+        const res = await Store.requestPasswordResetOtp(email);
+        sendBtn.disabled = false;
+        sendBtn.textContent = 'Gửi lại OTP';
+
+        if (!res.ok) {
+          statusEl.style.color = '#e11d48';
+          statusEl.textContent = `✕ ${res.error}`;
+          showToast(res.error, true);
+          return;
+        }
+
+        verifyForm.style.display = 'block';
+        statusEl.style.color = '#059669';
+        if (res.mode === 'demo' && res.demoOtp) {
+          statusEl.textContent = `✓ [Chế độ Demo] Mã OTP của bạn là: ${res.demoOtp}`;
+          showToast(`Mã OTP Demo: ${res.demoOtp}`);
+        } else {
+          statusEl.textContent = `✓ Đã gửi mã OTP về ${email}! Hãy kiểm tra Hộp thư đến (hoặc Spam) trong Gmail nhé.`;
+          showToast(`Đã gửi mã OTP về ${email}!`);
+        }
+      });
+
+      verifyForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = emailInput.value.trim();
+        const otp = body.querySelector('#forgotOtpInput').value.trim();
+        const newPw = newPwInput.value;
+        const confirmBtn = body.querySelector('#confirmResetBtn');
+        confirmBtn.disabled = true;
+        confirmBtn.textContent = 'Đang xác minh...';
+
+        const res = await Store.confirmPasswordResetOtp(email, otp, newPw);
+        confirmBtn.disabled = false;
+        confirmBtn.textContent = '🎀 Xác nhận OTP & Đổi mật khẩu';
+
+        if (!res.ok) {
+          showToast(res.error, true);
+          return;
+        }
+        closeAllOverlays();
+        showToast('Đổi mật khẩu thành công! Bạn đã có thể sử dụng tài khoản bình thường 🎀');
+      });
+
+      body.querySelector('#backFromForgotBtn').addEventListener('click', () => {
+        uiState.authTab = 'login';
+        renderAuthModalBody();
+      });
+      return;
+    }
+
     const isRegister = uiState.authTab === 'register';
     const isCloud = Boolean(Store.getState().cloudMode);
     title.textContent = isRegister ? '🎀 Tạo tài khoản Khang Hy Robux' : '🎀 Đăng nhập Khang Hy Robux';
@@ -692,20 +802,9 @@
       <div class="safety-alert">
         <span style="font-size: 1.1rem;">🛡️</span>
         <div>
-          ${
-            isCloud
-              ? '<strong>Supabase Cloud Auth (OAuth 2.0 + RLS):</strong> Đang kết nối trực tiếp cơ sở dữ liệu PostgreSQL thật. Đăng nhập Google xác thực thẳng qua máy chủ Google &amp; Supabase!'
-              : '<strong>Bảo vệ dữ liệu đa lớp:</strong> Phiên đăng nhập mã hóa <strong>AES-GCM-256</strong>; mật khẩu băm <strong>PBKDF2-SHA256</strong>. Kết nối <em>Supabase</em> trong tab Quản trị để bật Google OAuth thật!'
-          }
+          <strong>Đăng nhập siêu nhanh &amp; An toàn:</strong> Khuyên dùng <strong>Email &amp; Mật khẩu</strong> (đăng nhập tức thì trong 0.3 giây, không bị giật lag chuyển trang).
         </div>
       </div>
-
-      <button type="button" class="btn btn-google btn-block btn-lg" id="continueGoogleBtn">
-        ${GOOGLE_LOGO_SVG}
-        <span>${isCloud ? 'Tiếp tục với Google (OAuth 2.0 Thật)' : 'Tiếp tục với Google'}</span>
-      </button>
-
-      <div class="auth-divider">hoặc dùng Email bảo mật</div>
 
       <div class="method-toggle" style="margin-bottom: 16px;">
         <button type="button" class="method-opt ${!isRegister ? 'active' : ''}" id="switchLoginTabBtn">Đăng nhập</button>
@@ -727,7 +826,14 @@
           <input type="email" id="authEmail" class="input-field" placeholder="you@gmail.com" required autocomplete="email" />
         </div>
         <div class="form-group">
-          <label for="authPassword">Mật khẩu tài khoản Shop (KHÔNG dùng mật khẩu Roblox!) *</label>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+            <label for="authPassword" style="margin-bottom: 0;">Mật khẩu tài khoản Shop (KHÔNG dùng mật khẩu Roblox!) *</label>
+            ${
+              !isRegister
+                ? '<button type="button" id="openForgotPwBtn" style="font-size: 0.78rem; font-weight: 800; color: var(--kitty-red);">Quên mật khẩu?</button>'
+                : ''
+            }
+          </div>
           <input type="password" id="authPassword" class="input-field" placeholder="Tối thiểu 8 ký tự..." required autocomplete="${isRegister ? 'new-password' : 'current-password'}" />
           ${isRegister ? '<div id="pwStrengthMeter" style="font-size: 0.76rem; font-weight: 700; margin-top: 5px;"></div>' : ''}
         </div>
@@ -741,20 +847,19 @@
             : ''
         }
 
-        <button type="submit" class="btn btn-primary btn-block btn-lg">
-          ${isRegister ? '🎀 Đăng ký & Mã hóa tài khoản' : '🎀 Đăng nhập an toàn'}
+        <button type="submit" class="btn btn-primary btn-block btn-lg" id="emailAuthSubmitBtn">
+          ${isRegister ? '🎀 Đăng ký &amp; Mã hóa tài khoản' : '🎀 Đăng nhập ngay'}
         </button>
       </form>
     `;
 
-    body.querySelector('#continueGoogleBtn').addEventListener('click', () => {
-      if (Store.getState().cloudMode && Supa) {
-        Supa.startGoogleOAuthRedirect();
-        return;
-      }
-      uiState.authTab = 'google';
-      renderAuthModalBody();
-    });
+    const forgotBtn = body.querySelector('#openForgotPwBtn');
+    if (forgotBtn) {
+      forgotBtn.addEventListener('click', () => {
+        uiState.authTab = 'forgot';
+        renderAuthModalBody();
+      });
+    }
 
     body.querySelector('#switchLoginTabBtn').addEventListener('click', () => {
       uiState.authTab = 'login';
@@ -956,8 +1061,8 @@
         !u
           ? `
         <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #fff4f8; border: 1.5px solid var(--border-subtle); border-radius: 14px; padding: 10px 14px; margin-bottom: 14px; font-size: 0.82rem; font-weight: 700;">
-          <span>🎀 Đăng nhập Google để tự điền thông tin & lưu bảo hành</span>
-          <button type="button" class="btn btn-google btn-sm" id="checkoutQuickGoogleBtn">${GOOGLE_LOGO_SVG} Đăng nhập</button>
+          <span>🎀 Đăng nhập tài khoản để tự điền thông tin &amp; lưu bảo hành</span>
+          <button type="button" class="btn btn-primary btn-sm" id="checkoutQuickLoginBtn">Đăng nhập</button>
         </div>`
           : `
         <div style="font-size: 0.82rem; font-weight: 700; color: #047857; margin-bottom: 12px;">
@@ -1097,9 +1202,9 @@
       }
     }
 
-    const quickGoogle = body.querySelector('#checkoutQuickGoogleBtn');
-    if (quickGoogle) {
-      quickGoogle.addEventListener('click', () => openAuthModal('google'));
+    const quickLogin = body.querySelector('#checkoutQuickLoginBtn');
+    if (quickLogin) {
+      quickLogin.addEventListener('click', () => openAuthModal('login'));
     }
 
     body.querySelectorAll('[data-pay-method]').forEach((btn) => {
@@ -2574,6 +2679,52 @@
     });
   }
 
+  // Recovery Link Password Reset Modal (when user clicks Reset Password link in Gmail)
+  function openSetNewPasswordModal() {
+    document.getElementById('authModalTitle').textContent = '🔑 Đặt mật khẩu mới';
+    const body = document.getElementById('authModalBody');
+    body.innerHTML = `
+      <div class="safety-alert">
+        <span style="font-size: 1.1rem;">🎀</span>
+        <div>
+          <strong>Xác thực Gmail thành công!</strong> Hãy nhập mật khẩu mới cho tài khoản Khang Hy Robux của bạn bên dưới.
+        </div>
+      </div>
+      <form id="directResetPwForm">
+        <div class="form-group">
+          <label for="directNewPw">Mật khẩu mới (tối thiểu 8 ký tự) *</label>
+          <input type="password" id="directNewPw" class="input-field" placeholder="Nhập mật khẩu mới..." required autocomplete="new-password" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block btn-lg" id="directResetSaveBtn">
+          🎀 Lưu mật khẩu mới
+        </button>
+      </form>
+    `;
+    openModal('authModal');
+
+    body.querySelector('#directResetPwForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const pw = body.querySelector('#directNewPw').value;
+      if (!pw || pw.length < 8) {
+        showToast('Mật khẩu mới phải có tối thiểu 8 ký tự.', true);
+        return;
+      }
+      const btn = body.querySelector('#directResetSaveBtn');
+      btn.disabled = true;
+      btn.textContent = 'Đang lưu...';
+      const res = await Supa.updatePasswordDirect(pw);
+      btn.disabled = false;
+      btn.textContent = '🎀 Lưu mật khẩu mới';
+      if (!res.ok) {
+        showToast(res.error, true);
+        return;
+      }
+      Store.getState().pendingPasswordRecovery = false;
+      closeAllOverlays();
+      showToast('Đổi mật khẩu thành công! Chào mừng bạn quay lại Khang Hy Robux 🎀');
+    });
+  }
+
   // Bootstrap App
   document.addEventListener('DOMContentLoaded', async () => {
     renderTicker();
@@ -2586,5 +2737,8 @@
     renderAll();
     await Store.initAuthSession();
     renderAll();
+    if (Store.getState().pendingPasswordRecovery) {
+      openSetNewPasswordModal();
+    }
   });
 })(window);
