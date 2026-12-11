@@ -18,7 +18,9 @@
     calcRobux: 1000,
     orderFilterStatus: 'all',
     orderSearch: '',
-    checkoutPaymentMethod: 'vietqr',
+    checkoutPaymentMethod: 'wallet',
+    walletTopupTab: 'bank', // 'bank' | 'card'
+    walletBankAmount: 100000,
     authTab: 'login', // 'login' | 'register' | 'google'
     qrCountdownInterval: null,
     selectedScannedUser: '',
@@ -198,8 +200,10 @@
   function renderHeaderState() {
     const state = Store.getState();
     const totals = Store.getCartTotals();
-    document.getElementById('navWalletBalance').textContent = Store.formatVND(state.walletBalance);
-    document.getElementById('walletModalBalance').textContent = Store.formatVND(state.walletBalance);
+    const navWallet = document.getElementById('navWalletBalance');
+    if (navWallet) navWallet.textContent = Store.formatVND(state.walletBalance);
+    const modalWallet = document.getElementById('walletModalBalance');
+    if (modalWallet) modalWallet.textContent = Store.formatVND(state.walletBalance);
     document.getElementById('cartBadge').textContent = totals.totalQty;
 
     const authContainer = document.getElementById('navAuthContainer');
@@ -1035,7 +1039,188 @@
   }
 
   // ========================================================================
-  // CHECKOUT FLOW & QR PAYMENT SIMULATION
+  // WALLET TOP-UP MODAL (NGÂN HÀNG VIETQR + THẺ CÀO ĐIỆN THOẠI)
+  // ========================================================================
+  function openWalletTopupModal(defaultTab = 'bank') {
+    uiState.walletTopupTab = defaultTab;
+    renderWalletTopupModal();
+    openModal('walletModal');
+  }
+
+  function renderWalletTopupModal() {
+    const state = Store.getState();
+    const u = state.currentUser;
+    const body = document.getElementById('walletModalBody');
+    if (!body) return;
+
+    const isBank = uiState.walletTopupTab === 'bank';
+    const userTag = u ? (u.email.split('@')[0] || 'KHACH').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 14) : 'KHACH';
+    const transferContent = `NAP KHANGHY ${userTag}`;
+
+    body.innerHTML = `
+      <div style="display: flex; justify-content: space-between; align-items: center; background: #fff6fa; border: 1.5px solid var(--border-strong); border-radius: 14px; padding: 12px 16px; margin-bottom: 16px;">
+        <span style="font-size: 0.86rem; font-weight: 700; color: var(--text-secondary);">Số dư tài khoản hiện tại:</span>
+        <strong style="font-family: var(--font-mono); font-size: 1.15rem; color: var(--kitty-red);">${Store.formatVND(state.walletBalance)}</strong>
+      </div>
+
+      <div class="method-toggle" style="margin-bottom: 16px;">
+        <button type="button" class="method-opt ${isBank ? 'active' : ''}" id="topupTabBankBtn">🏦 Chuyển khoản Ngân hàng</button>
+        <button type="button" class="method-opt ${!isBank ? 'active' : ''}" id="topupTabCardBtn">📱 Nạp Thẻ Cào</button>
+      </div>
+
+      ${
+        isBank
+          ? `
+        <div>
+          <div class="form-group">
+            <label for="bankAmountInput">Chọn hoặc nhập số tiền muốn nạp (VNĐ)</label>
+            <input type="number" id="bankAmountInput" class="input-field" value="${uiState.walletBankAmount}" min="10000" step="10000" style="font-family: var(--font-mono); font-weight: 800; color: var(--kitty-red);" />
+            <div class="preset-chips" style="margin-top: 8px; margin-bottom: 0;">
+              <button type="button" class="preset-chip" data-bank-preset="50000">50.000đ</button>
+              <button type="button" class="preset-chip" data-bank-preset="100000">100.000đ</button>
+              <button type="button" class="preset-chip" data-bank-preset="200000">200.000đ</button>
+              <button type="button" class="preset-chip" data-bank-preset="500000">500.000đ</button>
+              <button type="button" class="preset-chip" data-bank-preset="1000000">1.000.000đ</button>
+            </div>
+          </div>
+
+          <div class="qr-panel" style="padding: 16px;">
+            <span class="badge badge-mint" style="margin-bottom: 6px;">VietQR 24/7 • Nhận 100% giá trị (0đ phí)</span>
+            <div class="qr-frame" style="width: 164px; height: 164px; margin: 10px auto;">
+              ${buildQrSvg(transferContent + uiState.walletBankAmount)}
+            </div>
+            <div class="bank-info-list" style="margin: 12px 0;">
+              <div class="bank-info-row">
+                <span style="color: var(--text-secondary);">Ngân hàng:</span>
+                <strong>MB Bank (Quân Đội)</strong>
+              </div>
+              <div class="bank-info-row">
+                <span style="color: var(--text-secondary);">Số tài khoản:</span>
+                <div style="display: flex; align-items: center; gap: 6px;">
+                  <strong style="font-family: var(--font-mono);">8888 6666 9999</strong>
+                  <button type="button" class="btn btn-secondary btn-sm" data-copy-text="888866669999" data-copy-label="số tài khoản">Copy</button>
+                </div>
+              </div>
+              <div class="bank-info-row">
+                <span style="color: var(--text-secondary);">Chủ tài khoản:</span>
+                <strong>KHANG HY ROBUX VN</strong>
+              </div>
+              <div class="bank-info-row">
+                <span style="color: var(--text-secondary);">Nội dung CK:</span>
+                <div style="display: flex; align-items: center; gap: 6px;">
+                  <strong style="color: var(--kitty-sky); font-family: var(--font-mono);">${Sec.escapeHtml(transferContent)}</strong>
+                  <button type="button" class="btn btn-secondary btn-sm" data-copy-text="${Sec.escapeHtml(transferContent)}" data-copy-label="nội dung chuyển khoản">Copy</button>
+                </div>
+              </div>
+            </div>
+            <button type="button" class="btn btn-primary btn-block" id="confirmBankTopupBtn">
+              ✅ Tôi đã chuyển khoản — Gửi yêu cầu cộng tiền
+            </button>
+          </div>
+        </div>
+      `
+          : `
+        <form id="cardTopupForm">
+          <div class="safety-alert" style="margin-bottom: 14px;">
+            <span>📱</span>
+            <div>
+              <strong>Nạp Thẻ Cào tự động:</strong> Hỗ trợ Viettel, Mobifone, Vinaphone, Zing. Thực nhận <strong>80% giá trị thẻ</strong> vào số dư tài khoản (sai mệnh giá sẽ mất thẻ).
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="cardTelco">Nhà mạng *</label>
+              <select id="cardTelco" class="select-field" required>
+                <option value="VIETTEL">Viettel (Nhận 80%)</option>
+                <option value="VINAPHONE">Vinaphone (Nhận 80%)</option>
+                <option value="MOBIFONE">Mobifone (Nhận 78%)</option>
+                <option value="ZING">Thẻ Zing (Nhận 82%)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="cardAmount">Mệnh giá *</label>
+              <select id="cardAmount" class="select-field" required>
+                <option value="10000">10.000đ</option>
+                <option value="20000">20.000đ</option>
+                <option value="50000" selected>50.000đ</option>
+                <option value="100000">100.000đ</option>
+                <option value="200000">200.000đ</option>
+                <option value="500000">500.000đ</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="cardSerial">Số Seri thẻ *</label>
+            <input type="text" id="cardSerial" class="input-field" placeholder="Nhập đúng số Seri trên thẻ..." required />
+          </div>
+          <div class="form-group">
+            <label for="cardPin">Mã thẻ (PIN) *</label>
+            <input type="text" id="cardPin" class="input-field" placeholder="Nhập mã thẻ cào..." required />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block btn-lg">
+            📱 Gửi thẻ cào nạp tiền
+          </button>
+        </form>
+      `
+      }
+    `;
+
+    body.querySelector('#topupTabBankBtn').addEventListener('click', () => {
+      uiState.walletTopupTab = 'bank';
+      renderWalletTopupModal();
+    });
+    body.querySelector('#topupTabCardBtn').addEventListener('click', () => {
+      uiState.walletTopupTab = 'card';
+      renderWalletTopupModal();
+    });
+
+    if (isBank) {
+      const amtInput = body.querySelector('#bankAmountInput');
+      amtInput.addEventListener('change', () => {
+        uiState.walletBankAmount = Math.max(10000, Number(amtInput.value) || 50000);
+        renderWalletTopupModal();
+      });
+      body.querySelectorAll('[data-bank-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          uiState.walletBankAmount = Number(btn.dataset.bankPreset);
+          renderWalletTopupModal();
+        });
+      });
+      body.querySelector('#confirmBankTopupBtn').addEventListener('click', () => {
+        if (!u) {
+          showToast('Vui lòng đăng nhập tài khoản trước khi gửi yêu cầu nạp tiền!', true);
+          openAuthModal('login');
+          return;
+        }
+        closeAllOverlays();
+        showToast(
+          `Đã gửi yêu cầu nạp ${Store.formatVND(uiState.walletBankAmount)} (${transferContent}). Admin sẽ cộng vào ví trong 1–3 phút!`
+        );
+      });
+    } else {
+      body.querySelector('#cardTopupForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!u) {
+          showToast('Vui lòng đăng nhập tài khoản trước khi nạp thẻ cào!', true);
+          openAuthModal('login');
+          return;
+        }
+        const telco = body.querySelector('#cardTelco').value;
+        const amount = Number(body.querySelector('#cardAmount').value);
+        const serial = body.querySelector('#cardSerial').value.trim();
+        const pin = body.querySelector('#cardPin').value.trim();
+        if (serial.length < 6 || pin.length < 6) {
+          showToast('Số Seri và Mã thẻ phải có tối thiểu 6 ký tự.', true);
+          return;
+        }
+        closeAllOverlays();
+        showToast(`Đã gửi thẻ ${telco} ${Store.formatVND(amount)} thành công! Hệ thống đang kiểm tra và cộng vào tài khoản.`);
+      });
+    }
+  }
+
+  // ========================================================================
+  // CHECKOUT FLOW (CHỈ THANH TOÁN BẰNG SỐ DƯ TRONG TÀI KHOẢN)
   // ========================================================================
   function openCheckoutFormModal() {
     const state = Store.getState();
@@ -1046,6 +1231,8 @@
     }
 
     const u = state.currentUser;
+    const isEnoughBalance = state.walletBalance >= totals.total;
+    const shortfall = Math.max(0, totals.total - state.walletBalance);
     document.getElementById('checkoutModalTitle').textContent = '🎀 Xác nhận đơn hàng Robux';
     const body = document.getElementById('checkoutModalBody');
 
@@ -1053,26 +1240,26 @@
       <div class="safety-alert">
         <span style="font-size: 1.1rem;">🛡️</span>
         <div>
-          <strong>Cam kết bảo mật Khang Hy Robux:</strong> Shop <u>không bao giờ</u> yêu cầu mật khẩu Roblox. Link Gamepass được kiểm tra nghiêm ngặt chỉ chấp nhận tên miền chính thức <code>roblox.com</code>.
+          <strong>Cam kết bảo mật Khang Hy Robux:</strong> Shop <u>không bao giờ</u> yêu cầu mật khẩu Roblox. Mọi giao dịch chỉ thực hiện trực tiếp bằng <strong>số dư trong tài khoản</strong> của bạn.
         </div>
       </div>
 
       ${
         !u
           ? `
-        <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #fff4f8; border: 1.5px solid var(--border-subtle); border-radius: 14px; padding: 10px 14px; margin-bottom: 14px; font-size: 0.82rem; font-weight: 700;">
-          <span>🎀 Đăng nhập tài khoản để tự điền thông tin &amp; lưu bảo hành</span>
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #fff1f2; border: 1.5px solid #fda4af; border-radius: 14px; padding: 11px 14px; margin-bottom: 14px; font-size: 0.83rem; font-weight: 700; color: #9f1239;">
+          <span>🔒 Bạn cần đăng nhập để thanh toán bằng số dư tài khoản</span>
           <button type="button" class="btn btn-primary btn-sm" id="checkoutQuickLoginBtn">Đăng nhập</button>
         </div>`
           : `
         <div style="font-size: 0.82rem; font-weight: 700; color: #047857; margin-bottom: 12px;">
-          ✓ Đang đặt hàng với tài khoản bảo mật: <strong>${Sec.escapeHtml(u.name)}</strong> (${Sec.escapeHtml(Sec.maskEmail(u.email))})
+          ✓ Đang đặt hàng với tài khoản: <strong>${Sec.escapeHtml(u.name)}</strong> (${Sec.escapeHtml(Sec.maskEmail(u.email))})
         </div>`
       }
 
       <form id="checkoutForm">
         <div class="form-group">
-          <label for="coUsername">Tên tài khoản Roblox (Username) * — Tự động quét Acc & Gamepass thật</label>
+          <label for="coUsername">Tên tài khoản Roblox (Username) * — Tự động quét Acc &amp; Gamepass thật</label>
           <div style="display: flex; gap: 8px;">
             <input type="text" id="coUsername" class="input-field" value="${Sec.escapeHtml(uiState.selectedScannedUser || (u ? u.robloxUsername || '' : ''))}" placeholder="VD: Stickmasterluke" required style="flex: 1;" />
             <button type="button" class="btn btn-outline-emerald btn-sm" id="coScanBtn">🔍 Quét Acc</button>
@@ -1096,38 +1283,13 @@
           <div class="form-group">
             <label for="coGamepassUrl">Đường dẫn Gamepass (Giá cần đặt: <span style="color: var(--kitty-sky); font-family: var(--font-mono);">${Store.formatNumber(totals.gamepassPriceRequired)} R$</span>)</label>
             <input type="url" id="coGamepassUrl" class="input-field" value="${Sec.escapeHtml(uiState.selectedScannedGamepassUrl || '')}" placeholder="Chọn Gamepass ở trên hoặc dán https://www.roblox.com/game-pass/..." />
-            <div style="font-size: 0.76rem; font-weight: 600; color: var(--text-secondary); margin-top: 5px;">
-              💡 Nhập Username ở trên để tự quét danh sách Game & Gamepass — chạm 1 cái để tự điền link!
-            </div>
           </div>`
             : ''
         }
 
         <div class="form-group">
-          <label for="coEmail">Email nhận biên lai ${totals.hasGiftCard ? '& Mã Gift Card *' : '(tùy chọn)'}</label>
+          <label for="coEmail">Email nhận biên lai ${totals.hasGiftCard ? '&amp; Mã Gift Card *' : '(tùy chọn)'}</label>
           <input type="email" id="coEmail" class="input-field" value="${Sec.escapeHtml(u ? u.email : '')}" placeholder="you@gmail.com" ${totals.hasGiftCard ? 'required' : ''} />
-        </div>
-
-        <div class="form-group">
-          <label>Chọn phương thức thanh toán</label>
-          <div class="payment-methods" id="checkoutPayMethods">
-            <button type="button" class="pay-option ${uiState.checkoutPaymentMethod === 'vietqr' ? 'active' : ''}" data-pay-method="vietqr">
-              <strong>Chuyển khoản VietQR</strong>
-              <span>0đ phí • Duyệt tự động 10s</span>
-            </button>
-            <button type="button" class="pay-option ${uiState.checkoutPaymentMethod === 'momo' ? 'active' : ''}" data-pay-method="momo">
-              <strong>Ví điện tử MoMo</strong>
-              <span>Quét mã QR siêu tốc</span>
-            </button>
-            <button type="button" class="pay-option ${uiState.checkoutPaymentMethod === 'wallet' ? 'active' : ''}" data-pay-method="wallet">
-              <strong>Ví Khang Hy (${Store.formatVND(state.walletBalance)})</strong>
-              <span>Thanh toán 1 chạm tức thì</span>
-            </button>
-            <button type="button" class="pay-option ${uiState.checkoutPaymentMethod === 'card' ? 'active' : ''}" data-pay-method="card">
-              <strong>Thẻ cào Viettel / Vina</strong>
-              <span>Hỗ trợ 24/7 (Demo)</span>
-            </button>
-          </div>
         </div>
 
         <div class="calc-summary">
@@ -1136,8 +1298,12 @@
             <strong>${totals.totalQty} gói (${Store.formatNumber(totals.totalRobux)} R$)</strong>
           </div>
           <div class="calc-row">
-            <span>Tạm tính:</span>
-            <strong>${Store.formatVND(totals.subtotal)}</strong>
+            <span>Phương thức thanh toán:</span>
+            <strong style="color: var(--kitty-red);">💰 Số dư tài khoản Khang Hy</strong>
+          </div>
+          <div class="calc-row">
+            <span>Số dư hiện có:</span>
+            <strong style="color: ${isEnoughBalance ? '#059669' : '#e11d48'};">${Store.formatVND(state.walletBalance)}</strong>
           </div>
           ${
             totals.discount > 0
@@ -1150,8 +1316,18 @@
           </div>
         </div>
 
-        <button type="submit" class="btn btn-primary btn-block btn-lg">
-          ${uiState.checkoutPaymentMethod === 'wallet' ? '🎀 Thanh toán ngay bằng Ví' : '🎀 Tạo đơn & Lấy mã QR thanh toán'}
+        ${
+          !isEnoughBalance
+            ? `
+          <div style="background: #fff1f2; border: 1.5px solid #fda4af; border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; font-size: 0.84rem; font-weight: 700; color: #9f1239; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <span>⚠️ Số dư không đủ (còn thiếu <strong>${Store.formatVND(shortfall)}</strong>)</span>
+            <button type="button" class="btn btn-primary btn-sm" id="checkoutNeedTopupBtn">💳 Nạp tiền ngay (Ngân hàng / Card)</button>
+          </div>`
+            : ''
+        }
+
+        <button type="submit" class="btn btn-primary btn-block btn-lg" ${!u || !isEnoughBalance ? 'disabled style="opacity: 0.55; cursor: not-allowed;"' : ''}>
+          🎀 Thanh toán bằng số dư tài khoản (${Store.formatVND(totals.total)})
         </button>
       </form>
     `;
@@ -1207,18 +1383,10 @@
       quickLogin.addEventListener('click', () => openAuthModal('login'));
     }
 
-    body.querySelectorAll('[data-pay-method]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        uiState.checkoutPaymentMethod = btn.dataset.payMethod;
-        body.querySelectorAll('[data-pay-method]').forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-        const submitBtn = body.querySelector('button[type="submit"]');
-        submitBtn.textContent =
-          uiState.checkoutPaymentMethod === 'wallet'
-            ? '🎀 Thanh toán ngay bằng Ví'
-            : '🎀 Tạo đơn & Lấy mã QR thanh toán';
-      });
-    });
+    const needTopupBtn = body.querySelector('#checkoutNeedTopupBtn');
+    if (needTopupBtn) {
+      needTopupBtn.addEventListener('click', () => openWalletTopupModal('bank'));
+    }
 
     body.querySelector('#checkoutForm').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -1231,7 +1399,7 @@
         username,
         email,
         gamepassUrl,
-        paymentMethod: uiState.checkoutPaymentMethod
+        paymentMethod: 'wallet'
       });
 
       if (!result.ok) {
@@ -1239,11 +1407,7 @@
         return;
       }
 
-      if (result.order.status === 'pending') {
-        showQrPaymentModal(result.order);
-      } else {
-        showOrderSuccessModal(result.order);
-      }
+      showOrderSuccessModal(result.order);
     });
   }
 
@@ -1702,7 +1866,14 @@
     });
 
     const topDepCta = document.getElementById('topDepositCtaBtn');
-    if (topDepCta) topDepCta.addEventListener('click', () => openModal('walletModal'));
+    if (topDepCta) topDepCta.addEventListener('click', () => openWalletTopupModal('bank'));
+
+    const qBankBtn = document.getElementById('quickOpenBankBtn');
+    if (qBankBtn) qBankBtn.addEventListener('click', () => openWalletTopupModal('bank'));
+    const qCardBtn = document.getElementById('quickOpenCardBtn');
+    if (qCardBtn) qCardBtn.addEventListener('click', () => openWalletTopupModal('card'));
+    const qTopupBtn = document.getElementById('quickOpenTopupModalBtn');
+    if (qTopupBtn) qTopupBtn.addEventListener('click', () => openWalletTopupModal('bank'));
 
     // Homepage Robux-Gamepass Category live search
     const homeCatFilter = document.getElementById('homeCatFilter');
@@ -1883,7 +2054,7 @@
     document.getElementById('openCartBtn').addEventListener('click', openCartDrawer);
     document.getElementById('closeCartBtn').addEventListener('click', closeAllOverlays);
     document.getElementById('overlay').addEventListener('click', closeAllOverlays);
-    document.getElementById('openWalletBtn').addEventListener('click', () => openModal('walletModal'));
+    document.getElementById('openWalletBtn').addEventListener('click', () => openWalletTopupModal('bank'));
 
     document.getElementById('drawerApplyVoucherBtn').addEventListener('click', () => {
       const code = document.getElementById('drawerVoucherInput').value.trim();

@@ -598,13 +598,16 @@
         return { ok: false, error: urlCheck.message };
       }
 
+      // Chỉ cho phép thanh toán bằng số dư hiện có trong tài khoản (wallet)
+      const effectiveMethod = 'wallet';
+
       // Cloud Mode: Execute ACID RPC create_secure_order on Supabase PostgreSQL!
       if (state.cloudMode && Supa) {
         const rpcRes = await Supa.createSecureOrder({
           username: userCheck.value,
           email: (email || (state.currentUser ? state.currentUser.email : '')).trim(),
           gamepassUrl: urlCheck.value,
-          paymentMethod,
+          paymentMethod: effectiveMethod,
           items: state.cart.map((i) => ({ ...i })),
           voucherCode: totals.voucherCode
         });
@@ -621,14 +624,14 @@
         return { ok: true, order: rpcRes.order };
       }
 
-      if (paymentMethod === 'wallet' && state.walletBalance < totals.total) {
+      if (state.walletBalance < totals.total) {
         return {
           ok: false,
-          error: `Số dư ví không đủ (hiện có ${formatVND(state.walletBalance)}). Vui lòng nạp thêm hoặc chọn VietQR.`
+          error: `Số dư tài khoản không đủ (hiện có ${formatVND(state.walletBalance)}, cần ${formatVND(totals.total)}). Vui lòng nạp thêm qua Ngân hàng hoặc Thẻ cào!`
         };
       }
 
-      const isPaidImmediately = paymentMethod === 'wallet';
+      const isPaidImmediately = true;
       const giftCodes = [];
 
       if (isPaidImmediately) {

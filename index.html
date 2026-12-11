@@ -151,30 +151,22 @@
 
             <div class="top-deposit-body" id="depTabQuick" style="display: none;">
               <div>
-                <p style="font-size: 0.84rem; font-weight: 700; color: var(--text-secondary); margin-bottom: 10px;">
-                  Nạp nhanh vào Ví Khang Hy Robux qua VietQR (0đ phí) hoặc chọn mệnh giá Demo:
+                <p style="font-size: 0.84rem; font-weight: 700; color: var(--text-secondary); margin-bottom: 12px;">
+                  Nạp tiền vào tài khoản <strong>Khang Hy Robux</strong> qua <strong>Chuyển khoản Ngân hàng (VietQR 0đ phí)</strong> hoặc <strong>Thẻ cào điện thoại</strong> để mua Robux &amp; Gamepass:
                 </p>
                 <div class="payment-methods" style="margin-bottom: 12px;">
-                  <button class="pay-option" data-topup-amount="50000">
-                    <strong>+50.000đ</strong>
-                    <span>Nạp nhanh</span>
+                  <button class="pay-option active" id="quickOpenBankBtn">
+                    <strong>🏦 Ngân hàng (VietQR)</strong>
+                    <span>0đ phí • Nhận 100% giá trị</span>
                   </button>
-                  <button class="pay-option" data-topup-amount="100000">
-                    <strong>+100.000đ</strong>
-                    <span>Nạp nhanh</span>
-                  </button>
-                  <button class="pay-option" data-topup-amount="200000">
-                    <strong>+200.000đ</strong>
-                    <span>Nạp nhanh</span>
-                  </button>
-                  <button class="pay-option" data-topup-amount="500000">
-                    <strong>+500.000đ</strong>
-                    <span>Nạp nhanh</span>
+                  <button class="pay-option" id="quickOpenCardBtn">
+                    <strong>📱 Nạp Thẻ Cào</strong>
+                    <span>Viettel / Vina / Mobi / Zing</span>
                   </button>
                 </div>
               </div>
-              <button class="btn btn-outline-emerald btn-block btn-sm" id="heroSecurityBtn">
-                🛡️ Xem Trung tâm Bảo mật AES-256
+              <button class="btn btn-primary btn-block" id="quickOpenTopupModalBtn">
+                👉 MỞ TRANG NẠP TIỀN 👈
               </button>
             </div>
           </div>
@@ -984,38 +976,14 @@
     </div>
   </div>
 
-  <!-- Wallet Top-up Modal -->
+  <!-- Wallet Top-up Modal (Bank Transfer VietQR + Phone Card) -->
   <div class="modal" id="walletModal" role="dialog" aria-modal="true" aria-labelledby="walletModalTitle">
-    <div class="modal-dialog" style="width: min(460px, 100%);">
+    <div class="modal-dialog" style="width: min(540px, 100%);">
       <div class="modal-header">
-        <h3 id="walletModalTitle" style="font-size: 1.12rem; font-weight: 800;">🎀 Nạp Ví Khang Hy Robux (Demo)</h3>
+        <h3 id="walletModalTitle" style="font-size: 1.14rem; font-weight: 800;">💳 Nạp Tiền Vào Tài Khoản</h3>
         <button class="close-btn" data-close-modal="walletModal" aria-label="Đóng">&times;</button>
       </div>
-      <div class="modal-body">
-        <p style="font-size: 0.88rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 16px;">
-          Số dư hiện tại: <strong id="walletModalBalance" style="color: var(--kitty-red); font-family: var(--font-mono);">250.000đ</strong>.
-          Chọn mệnh giá nạp nhanh để trải nghiệm thanh toán 1 chạm:
-        </p>
-        <div class="payment-methods" style="margin-bottom: 18px;">
-          <button class="pay-option" data-topup-amount="100000">
-            <strong>+100.000đ</strong>
-            <span>Nạp nhanh demo</span>
-          </button>
-          <button class="pay-option" data-topup-amount="200000">
-            <strong>+200.000đ</strong>
-            <span>Nạp nhanh demo</span>
-          </button>
-          <button class="pay-option" data-topup-amount="500000">
-            <strong>+500.000đ</strong>
-            <span>Nạp nhanh demo</span>
-          </button>
-          <button class="pay-option" data-topup-amount="1000000">
-            <strong>+1.000.000đ</strong>
-            <span>Nạp nhanh demo</span>
-          </button>
-        </div>
-        <button class="btn btn-secondary btn-block" data-close-modal="walletModal">Đóng</button>
-      </div>
+      <div class="modal-body" id="walletModalBody"></div>
     </div>
   </div>
 
