@@ -21,6 +21,8 @@
     checkoutPaymentMethod: 'wallet',
     walletTopupTab: 'bank', // 'bank' | 'card'
     walletBankAmount: 100000,
+    activeTopupCode: '',
+    topupPollTimer: null,
     authTab: 'login', // 'login' | 'register' | 'google'
     qrCountdownInterval: null,
     selectedScannedUser: '',
@@ -38,6 +40,13 @@
     chatOpen: false,
     chatPollTimer: null,
     adminSelectedThreadId: ''
+  };
+
+  const BANK_CONFIG = {
+    bankId: 'MB', // Mã ngân hàng VietQR (MB, VCB, TCB, ACB, BIDV, TPB...)
+    bankName: 'MB Bank (Quân Đội)',
+    accountNo: '888866669999',
+    accountName: 'KHANG HY ROBUX VN'
   };
 
   const CATEGORY_LABELS = {
@@ -170,6 +179,10 @@
     if (uiState.qrCountdownInterval) {
       clearInterval(uiState.qrCountdownInterval);
       uiState.qrCountdownInterval = null;
+    }
+    if (uiState.topupPollTimer) {
+      clearInterval(uiState.topupPollTimer);
+      uiState.topupPollTimer = null;
     }
   }
 
@@ -1046,6 +1059,11 @@
   // ========================================================================
   function openWalletTopupModal(defaultTab = 'bank') {
     uiState.walletTopupTab = defaultTab;
+    uiState.activeTopupCode = '';
+    if (uiState.topupPollTimer) {
+      clearInterval(uiState.topupPollTimer);
+      uiState.topupPollTimer = null;
+    }
     renderWalletTopupModal();
     openModal('walletModal');
   }
@@ -1057,8 +1075,10 @@
     if (!body) return;
 
     const isBank = uiState.walletTopupTab === 'bank';
-    const userTag = u ? (u.email.split('@')[0] || 'KHACH').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 14) : 'KHACH';
-    const transferContent = `NAP KHANGHY ${userTag}`;
+    const transferCode = uiState.activeTopupCode;
+    const vietqrUrl = transferCode
+      ? `https://img.vietqr.io/image/${BANK_CONFIG.bankId}-${BANK_CONFIG.accountNo}-compact2.png?amount=${uiState.walletBankAmount}&addInfo=${encodeURIComponent(transferCode)}&accountName=${encodeURIComponent(BANK_CONFIG.accountName)}`
+      : '';
 
     body.innerHTML = `
       <div style="display: flex; justify-content: space-between; align-items: center; background: #fff6fa; border: 1.5px solid var(--border-strong); border-radius: 14px; padding: 12px 16px; margin-bottom: 16px;">
@@ -1067,61 +1087,72 @@
       </div>
 
       <div class="method-toggle" style="margin-bottom: 16px;">
-        <button type="button" class="method-opt ${isBank ? 'active' : ''}" id="topupTabBankBtn">🏦 Chuyển khoản Ngân hàng</button>
+        <button type="button" class="method-opt ${isBank ? 'active' : ''}" id="topupTabBankBtn">🏦 VietQR Tự Động (0đ phí)</button>
         <button type="button" class="method-opt ${!isBank ? 'active' : ''}" id="topupTabCardBtn">📱 Nạp Thẻ Cào</button>
       </div>
 
       ${
         isBank
-          ? `
-        <div>
-          <div class="form-group">
-            <label for="bankAmountInput">Chọn hoặc nhập số tiền muốn nạp (VNĐ)</label>
-            <input type="number" id="bankAmountInput" class="input-field" value="${uiState.walletBankAmount}" min="10000" step="10000" style="font-family: var(--font-mono); font-weight: 800; color: var(--kitty-red);" />
-            <div class="preset-chips" style="margin-top: 8px; margin-bottom: 0;">
-              <button type="button" class="preset-chip" data-bank-preset="50000">50.000đ</button>
-              <button type="button" class="preset-chip" data-bank-preset="100000">100.000đ</button>
-              <button type="button" class="preset-chip" data-bank-preset="200000">200.000đ</button>
-              <button type="button" class="preset-chip" data-bank-preset="500000">500.000đ</button>
-              <button type="button" class="preset-chip" data-bank-preset="1000000">1.000.000đ</button>
+          ? !u
+            ? `
+          <div class="empty-state" style="padding: 24px;">
+            <p style="font-weight: 800; margin-bottom: 8px;">🔒 Vui lòng đăng nhập để tạo mã VietQR nạp tự động</p>
+            <button type="button" class="btn btn-primary btn-sm" id="topupLoginFirstBtn">Đăng nhập ngay</button>
+          </div>`
+            : !transferCode
+            ? `
+          <div>
+            <div class="form-group">
+              <label for="bankAmountInput">Chọn hoặc nhập số tiền muốn nạp (tối thiểu 10.000đ)</label>
+              <input type="number" id="bankAmountInput" class="input-field" value="${uiState.walletBankAmount}" min="10000" step="10000" style="font-family: var(--font-mono); font-weight: 800; color: var(--kitty-red);" />
+              <div class="preset-chips" style="margin-top: 8px; margin-bottom: 0;">
+                <button type="button" class="preset-chip" data-bank-preset="50000">50.000đ</button>
+                <button type="button" class="preset-chip" data-bank-preset="100000">100.000đ</button>
+                <button type="button" class="preset-chip" data-bank-preset="200000">200.000đ</button>
+                <button type="button" class="preset-chip" data-bank-preset="500000">500.000đ</button>
+                <button type="button" class="preset-chip" data-bank-preset="1000000">1.000.000đ</button>
+              </div>
             </div>
-          </div>
-
+            <button type="button" class="btn btn-primary btn-block btn-lg" id="generateVietQrBtn">
+              🎀 Tạo mã VietQR nạp tự động (${Store.formatVND(uiState.walletBankAmount)})
+            </button>
+          </div>`
+            : `
           <div class="qr-panel" style="padding: 16px;">
-            <span class="badge badge-mint" style="margin-bottom: 6px;">VietQR 24/7 • Nhận 100% giá trị (0đ phí)</span>
-            <div class="qr-frame" style="width: 164px; height: 164px; margin: 10px auto;">
-              ${buildQrSvg(transferContent + uiState.walletBankAmount)}
+            <span class="badge badge-mint" style="margin-bottom: 8px;">● Tự động cộng tiền sau 3–5 giây khi chuyển đúng nội dung</span>
+            <div style="margin: 10px auto; max-width: 240px; border-radius: 16px; overflow: hidden; border: 2px solid var(--kitty-pink); background: #fff;">
+              <img src="${Sec.escapeHtml(vietqrUrl)}" alt="Mã VietQR nạp tự động" style="width: 100%; height: auto; display: block;" />
             </div>
             <div class="bank-info-list" style="margin: 12px 0;">
               <div class="bank-info-row">
                 <span style="color: var(--text-secondary);">Ngân hàng:</span>
-                <strong>MB Bank (Quân Đội)</strong>
+                <strong>${Sec.escapeHtml(BANK_CONFIG.bankName)}</strong>
               </div>
               <div class="bank-info-row">
                 <span style="color: var(--text-secondary);">Số tài khoản:</span>
                 <div style="display: flex; align-items: center; gap: 6px;">
-                  <strong style="font-family: var(--font-mono);">8888 6666 9999</strong>
-                  <button type="button" class="btn btn-secondary btn-sm" data-copy-text="888866669999" data-copy-label="số tài khoản">Copy</button>
+                  <strong style="font-family: var(--font-mono);">${Sec.escapeHtml(BANK_CONFIG.accountNo)}</strong>
+                  <button type="button" class="btn btn-secondary btn-sm" data-copy-text="${Sec.escapeHtml(BANK_CONFIG.accountNo)}" data-copy-label="số tài khoản">Copy</button>
                 </div>
               </div>
               <div class="bank-info-row">
-                <span style="color: var(--text-secondary);">Chủ tài khoản:</span>
-                <strong>KHANG HY ROBUX VN</strong>
+                <span style="color: var(--text-secondary);">Số tiền:</span>
+                <strong style="color: var(--kitty-red); font-family: var(--font-mono);">${Store.formatVND(uiState.walletBankAmount)}</strong>
               </div>
               <div class="bank-info-row">
-                <span style="color: var(--text-secondary);">Nội dung CK:</span>
+                <span style="color: var(--text-secondary);">Nội dung CK (bắt buộc):</span>
                 <div style="display: flex; align-items: center; gap: 6px;">
-                  <strong style="color: var(--kitty-sky); font-family: var(--font-mono);">${Sec.escapeHtml(transferContent)}</strong>
-                  <button type="button" class="btn btn-secondary btn-sm" data-copy-text="${Sec.escapeHtml(transferContent)}" data-copy-label="nội dung chuyển khoản">Copy</button>
+                  <strong style="color: var(--kitty-sky); font-family: var(--font-mono);">${Sec.escapeHtml(transferCode)}</strong>
+                  <button type="button" class="btn btn-secondary btn-sm" data-copy-text="${Sec.escapeHtml(transferCode)}" data-copy-label="mã nạp tiền">Copy</button>
                 </div>
               </div>
             </div>
-            <button type="button" class="btn btn-primary btn-block" id="confirmBankTopupBtn">
-              ✅ Tôi đã chuyển khoản — Gửi yêu cầu cộng tiền
-            </button>
-          </div>
-        </div>
-      `
+            <div id="vietqrLiveStatus" class="scanner-loading" style="justify-content: center; margin-bottom: 10px;">
+              <span class="kitty-spinner"></span>
+              <span>Đang chờ tiền về tài khoản (tự động kiểm tra mỗi 3 giây)...</span>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm btn-block" id="resetVietQrBtn">← Đổi số tiền khác</button>
+          </div>`
           : `
         <form id="cardTopupForm">
           <div class="safety-alert" style="margin-bottom: 14px;">
@@ -1174,10 +1205,19 @@
     });
     body.querySelector('#topupTabCardBtn').addEventListener('click', () => {
       uiState.walletTopupTab = 'card';
+      if (uiState.topupPollTimer) {
+        clearInterval(uiState.topupPollTimer);
+        uiState.topupPollTimer = null;
+      }
       renderWalletTopupModal();
     });
 
-    if (isBank) {
+    const loginFirst = body.querySelector('#topupLoginFirstBtn');
+    if (loginFirst) {
+      loginFirst.addEventListener('click', () => openAuthModal('login'));
+    }
+
+    if (isBank && u && !transferCode) {
       const amtInput = body.querySelector('#bankAmountInput');
       amtInput.addEventListener('change', () => {
         uiState.walletBankAmount = Math.max(10000, Number(amtInput.value) || 50000);
@@ -1189,18 +1229,48 @@
           renderWalletTopupModal();
         });
       });
-      body.querySelector('#confirmBankTopupBtn').addEventListener('click', () => {
-        if (!u) {
-          showToast('Vui lòng đăng nhập tài khoản trước khi gửi yêu cầu nạp tiền!', true);
-          openAuthModal('login');
-          return;
+      body.querySelector('#generateVietQrBtn').addEventListener('click', async () => {
+        const code = 'NAPKH' + Math.floor(100000 + Math.random() * 899999);
+        if (Supa && state.cloudMode) {
+          const res = await Supa.createTopupRequest(u.id, code, uiState.walletBankAmount);
+          if (!res.ok) {
+            showToast(res.error || 'Không tạo được mã nạp VietQR.', true);
+            return;
+          }
         }
-        closeAllOverlays();
-        showToast(
-          `Đã gửi yêu cầu nạp ${Store.formatVND(uiState.walletBankAmount)} (${transferContent}). Admin sẽ cộng vào ví trong 1–3 phút!`
-        );
+        uiState.activeTopupCode = code;
+        renderWalletTopupModal();
+
+        // Start 3-second live polling for automatic wallet credit!
+        if (uiState.topupPollTimer) clearInterval(uiState.topupPollTimer);
+        uiState.topupPollTimer = setInterval(async () => {
+          if (!Supa || !Store.getState().cloudMode || !uiState.activeTopupCode) return;
+          const st = await Supa.checkTopupStatus(uiState.activeTopupCode);
+          if (st && st.status === 'completed') {
+            clearInterval(uiState.topupPollTimer);
+            uiState.topupPollTimer = null;
+            await Store.syncFromCloud();
+            const liveEl = document.getElementById('vietqrLiveStatus');
+            if (liveEl) {
+              liveEl.style.background = '#ecfdf5';
+              liveEl.style.borderColor = '#10b981';
+              liveEl.style.color = '#065f46';
+              liveEl.innerHTML = `✅ Nạp thành công +${Store.formatVND(st.actual_amount || uiState.walletBankAmount)} vào tài khoản!`;
+            }
+            showToast(`🎉 Nạp VietQR tự động thành công +${Store.formatVND(st.actual_amount || uiState.walletBankAmount)}!`);
+          }
+        }, 3000);
       });
-    } else {
+    } else if (isBank && transferCode) {
+      body.querySelector('#resetVietQrBtn').addEventListener('click', () => {
+        uiState.activeTopupCode = '';
+        if (uiState.topupPollTimer) {
+          clearInterval(uiState.topupPollTimer);
+          uiState.topupPollTimer = null;
+        }
+        renderWalletTopupModal();
+      });
+    } else if (!isBank) {
       body.querySelector('#cardTopupForm').addEventListener('submit', (e) => {
         e.preventDefault();
         if (!u) {
@@ -1499,6 +1569,10 @@
     if (uiState.qrCountdownInterval) {
       clearInterval(uiState.qrCountdownInterval);
       uiState.qrCountdownInterval = null;
+    }
+    if (uiState.topupPollTimer) {
+      clearInterval(uiState.topupPollTimer);
+      uiState.topupPollTimer = null;
     }
 
     document.getElementById('checkoutModalTitle').textContent = '🎀 Đặt hàng thành công!';

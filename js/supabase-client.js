@@ -546,6 +546,36 @@
     );
   }
 
+  // VietQR Auto Top-Up Requests
+  async function createTopupRequest(userId, transferCode, expectedAmount) {
+    return apiFetch(
+      '/rest/v1/kh_topup_requests',
+      {
+        method: 'POST',
+        headers: { Prefer: 'return=representation' },
+        body: JSON.stringify({
+          user_id: userId,
+          transfer_code: transferCode,
+          expected_amount: Number(expectedAmount),
+          status: 'pending'
+        })
+      },
+      true
+    );
+  }
+
+  async function checkTopupStatus(transferCode) {
+    const res = await apiFetch(
+      `/rest/v1/kh_topup_requests?transfer_code=eq.${encodeURIComponent(transferCode)}&select=status,actual_amount,completed_at&limit=1`,
+      { method: 'GET' },
+      true
+    );
+    if (res.ok && Array.isArray(res.data) && res.data[0]) {
+      return res.data[0];
+    }
+    return null;
+  }
+
   global.KhangHySupabase = {
     getConfig,
     isConfigured,
@@ -572,6 +602,8 @@
     fetchChatMessages,
     fetchAllChatMessagesAdmin,
     sendChatMessage,
-    adminMarkChatSeen
+    adminMarkChatSeen,
+    createTopupRequest,
+    checkTopupStatus
   };
 })(window);
