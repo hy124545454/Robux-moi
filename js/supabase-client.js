@@ -111,9 +111,16 @@
       }
 
       if (!resp.ok) {
-        const msg =
+        let msg =
           (data && (data.msg || data.message || data.error_description || data.error)) ||
           `Supabase HTTP ${resp.status}`;
+        if (/invalid login credentials/i.test(msg)) {
+          msg = 'Email hoặc mật khẩu không đúng (nếu bạn từng tạo nick bằng Google trước đó và chưa đặt mật khẩu, hãy bấm "Quên mật khẩu?" để tạo mật khẩu mới).';
+        } else if (/email not confirmed/i.test(msg)) {
+          msg = 'Email chưa được xác nhận. Vui lòng kiểm tra hộp thư Gmail để xác nhận tài khoản.';
+        } else if (/user already registered/i.test(msg)) {
+          msg = 'Email này đã tồn tại. Hãy chuyển sang tab Đăng nhập (hoặc bấm Quên mật khẩu nếu chưa có mật khẩu).';
+        }
         return { ok: false, status: resp.status, error: msg, data };
       }
       return { ok: true, status: resp.status, data };
