@@ -547,6 +547,12 @@
         if (!rpcRes.ok) return rpcRes;
         state.cart = [];
         state.appliedVoucher = '';
+        // Automatically push new order to Discord Bot 1 (with 3 interactive buttons) & Bot 2 (log channel)
+        fetch('/api/discord/notify-order', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ order: rpcRes.order })
+        }).catch(() => {});
         await this.syncFromCloud();
         return { ok: true, order: rpcRes.order };
       }
@@ -572,12 +578,8 @@
         });
       }
 
-      const isOnlyGiftCard = state.cart.every((i) => i.category === 'giftcard');
-      const initialStatus = isPaidImmediately
-        ? isOnlyGiftCard
-          ? 'completed'
-          : 'processing'
-        : 'pending';
+      // Mọi đơn hàng mới tạo luôn ở trạng thái "Chưa xử lý" (pending) chờ Admin duyệt trên Discord/Web
+      const initialStatus = 'pending';
 
       const order = {
         id: generateOrderId(),
@@ -608,6 +610,14 @@
       state.cart = [];
       state.appliedVoucher = '';
       notify();
+
+      // Push new order to Discord Bot 1 & Bot 2
+      fetch('/api/discord/notify-order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ order })
+      }).catch(() => {});
+
       return { ok: true, order };
     },
 

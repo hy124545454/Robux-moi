@@ -44,7 +44,7 @@
   };
 
   const STATUS_META = {
-    pending: { label: 'Chờ thanh toán', badge: 'badge-amber' },
+    pending: { label: 'Chưa xử lý', badge: 'badge-amber' },
     processing: { label: 'Đang xử lý', badge: 'badge-sky' },
     completed: { label: 'Hoàn thành', badge: 'badge-mint' },
     cancelled: { label: 'Đã hủy', badge: 'badge-red' }
