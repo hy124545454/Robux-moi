@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://tr.rbxcdn.com https://thumbnails.roblox.com https://*.rbxcdn.com; script-src 'self'; connect-src 'self' https://*.supabase.co; base-uri 'self'; form-action 'self';"
+  />
+  <meta name="referrer" content="no-referrer" />
+  <title>Khang Hy Robux — Shop Bán Robux &amp; Gamepass Uy Tín Hàng Đầu VN</title>
+  <meta name="description" content="Khang Hy Robux — Shop bán Robux 120H, Robux Group, Gift Card &amp; Gift Gamepass mọi game Roblox giao diện Hello Kitty siêu uy tín và bảo mật AES-256." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Quicksand:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Sticky Floating Pill Navigation Bar (LunarBLX Style x Hello Kitty) -->
+  <div class="navbar-wrap">
+    <header class="navbar">
+      <div class="navbar-inner">
+        <a href="#store" class="brand" data-switch-view="store">
+          <div class="brand-icon" aria-hidden="true">
+            <img src="images/kitty-hero.jpg" alt="Khang Hy Robux Hello Kitty" class="brand-kitty-img" />
+          </div>
+          <div class="brand-text">
+            <div class="brand-main">Khang Hy <span>Robux</span></div>
+            <div class="brand-sub">🎀 ROBUX &amp; GAMEPASS</div>
+          </div>
+        </a>
+
+        <nav class="nav-links" id="navLinks" aria-label="Điều hướng chính">
+          <button class="nav-btn active" data-view="store">
+            <span class="nav-icon-badge nib-pink">🏠</span> Trang chủ
+          </button>
+          <button class="nav-btn" data-view="robux-config">
+            <span class="nav-icon-badge nib-red">💎</span> Mua Robux
+          </button>
+          <button class="nav-btn" data-view="gamepass-shop">
+            <span class="nav-icon-badge nib-violet">🎮</span> Gamepass Mọi Game
+          </button>
+          <button class="nav-btn" data-view="orders">
+            <span class="nav-icon-badge nib-mint">🧾</span> Lịch sử đơn
+          </button>
+          <button class="nav-btn" data-view="guide">
+            <span class="nav-icon-badge nib-amber">📖</span> Hướng dẫn
+          </button>
+          <button class="nav-btn" data-view="admin">
+            <span class="nav-icon-badge nib-sky">⚙️</span> Quản trị
+          </button>
+        </nav>
+
+        <div class="nav-actions">
+          <button class="wallet-pill" id="openWalletBtn" title="Nạp tiền vào Ví Khang Hy Robux">
+            <span class="wallet-label-text">Ví:</span>
+            <span class="wallet-amount" id="navWalletBalance">250.000đ</span>
+            <span class="wallet-plus">+</span>
+          </button>
+
+          <button class="cart-btn" id="openCartBtn" aria-label="Mở giỏ hàng">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="9" cy="21" r="1"></circle>
+              <circle cx="20" cy="21" r="1"></circle>
+              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+            </svg>
+            <span class="cart-badge" id="cartBadge">0</span>
+          </button>
+
+          <div id="navAuthContainer"></div>
+
+          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+  </div>
+
+  <main>
+    <!-- ================================================================
+         VIEW 1: HOMEPAGE (LUNARBLX LAYOUT x HELLO KITTY EDITION)
+         ================================================================ -->
+    <section class="view-panel active" id="view-store">
+      <div class="container">
+        <!-- Row 1: 2-Column Top Utility Fold (Hero Showcase + TOP Nạp / Nạp nhanh) -->
+        <div class="lunar-top-fold">
+          <div class="hero-main">
+            <div class="hero-top-flex">
+              <div class="hero-copy">
+                <div class="hero-pill">
+                  <span class="pill-dot"></span>
+                  ✦ SHOP ROBUX &amp; GAMEPASS UY TÍN HÀNG ĐẦU VN ✦
+                </div>
+                <h1 class="hero-title">
+                  <span class="highlight">KHANG HY ROBUX</span><br />
+                  Robux 120H &amp; Gamepass Mọi Game
+                </h1>
+                <p class="hero-desc">
+                  Robux 120H chịu 100% thuế • Robux Chính Hãng tức thì • Gift Gamepass mọi game Roblox tự quét 100% qua API thật. An toàn tuyệt đối, bảo mật AES-256 &amp; Google OAuth!
+                </p>
+                <div class="hero-cta">
+                  <button class="btn btn-primary btn-lg" data-switch-view="robux-config">
+                    💎 MUA ROBUX NGAY →
+                  </button>
+                  <button class="btn btn-secondary btn-lg" data-switch-view="gamepass-shop">
+                    🎮 GIFT GAMEPASS MỌI GAME
+                  </button>
+                </div>
+              </div>
+
+              <div class="hero-kitty-showcase">
+                <img src="images/kitty-hero.jpg" alt="Hello Kitty cầm đồng xu Robux tại Khang Hy Robux" class="hero-kitty-photo" />
+                <span class="hero-kitty-caption">🎀 Khang Hy Robux Official</span>
+              </div>
+            </div>
+
+            <div class="hero-stats">
+              <div class="stat-item">
+                <strong>185.400 R$</strong>
+                <span>Kho Robux sẵn sàng</span>
+              </div>
+              <div class="stat-item">
+                <strong>58.400+</strong>
+                <span>Đơn Robux &amp; Gamepass</span>
+              </div>
+              <div class="stat-item">
+                <strong>4.95 / 5 ★</strong>
+                <span>428 đánh giá thực tế</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Card: TOP Nạp 12/2026 | Nạp nhanh -->
+          <div class="top-deposit-card">
+            <div class="top-deposit-tabs">
+              <button class="top-dep-tab active" data-dep-tab="top">🏆 TOP Nạp 12/2026</button>
+              <button class="top-dep-tab" data-dep-tab="quick">💳 Nạp Nhanh</button>
+            </div>
+
+            <div class="top-deposit-body" id="depTabTop">
+              <div class="rank-list" id="topDepositorsList"></div>
+              <button class="btn btn-primary btn-block" id="topDepositCtaBtn">
+                👉 NẠP TIỀN NGAY 👈
+              </button>
+            </div>
+
+            <div class="top-deposit-body" id="depTabQuick" style="display: none;">
+              <div>
+                <p style="font-size: 0.84rem; font-weight: 700; color: var(--text-secondary); margin-bottom: 10px;">
+                  Nạp nhanh vào Ví Khang Hy Robux qua VietQR (0đ phí) hoặc chọn mệnh giá Demo:
+                </p>
+                <div class="payment-methods" style="margin-bottom: 12px;">
+                  <button class="pay-option" data-topup-amount="50000">
+                    <strong>+50.000đ</strong>
+                    <span>Nạp nhanh</span>
+                  </button>
+                  <button class="pay-option" data-topup-amount="100000">
+                    <strong>+100.000đ</strong>
+                    <span>Nạp nhanh</span>
+                  </button>
+                  <button class="pay-option" data-topup-amount="200000">
+                    <strong>+200.000đ</strong>
+                    <span>Nạp nhanh</span>
+                  </button>
+                  <button class="pay-option" data-topup-amount="500000">
+                    <strong>+500.000đ</strong>
+                    <span>Nạp nhanh</span>
+                  </button>
+                </div>
+              </div>
+              <button class="btn btn-outline-emerald btn-block btn-sm" id="heroSecurityBtn">
+                🛡️ Xem Trung tâm Bảo mật AES-256
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 2: LunarBLX Important Notice Box (ONLY Robux & Gamepass) -->
+        <div class="notice-card">
+          <div class="notice-header">◆ LƯU Ý QUAN TRỌNG KHI ĐẶT ĐƠN ROBUX &amp; GAMEPASS TẠI KHANG HY ROBUX ◆</div>
+          <div class="notice-body">
+            <div class="notice-callout">
+              <strong>▶ 1. KIỂM TRA ĐÚNG USERNAME ROBLOX:</strong> Dùng nút <em>Quét Acc</em> để xác nhận đúng Avatar &amp; ID trước khi thanh toán. Ghi sai tài khoản shop không thể hoàn tác.
+            </div>
+            <div class="notice-callout green">
+              <strong>▶ 2. KHÔNG BAO GIỜ HỎI MẬT KHẨU ROBLOX:</strong> Khang Hy Robux chỉ bán Robux (120h / Chính hãng / Gift Card) và Gift Gamepass qua Username. Bảo mật phiên bằng AES-256.
+            </div>
+            <div class="notice-callout sky">
+              <strong>▶ 3. THUẾ 30% GAMEPASS ROBLOX:</strong> Khi mua Robux 120h, shop chịu 100% thuế 30%. Hệ thống tự quét Gamepass của bạn và báo đúng mức giá cần đặt.
+            </div>
+            <div class="notice-callout amber">
+              <strong>▶ 4. KHUNG GIỜ HỖ TRỢ &amp; DUYỆT ĐƠN:</strong> Hệ thống nhận đơn tự động 24/7 • Nhân viên duyệt Robux &amp; Gift Gamepass liên tục từ <strong>08:00 – 23:30</strong> mỗi ngày.
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 3: Dual Marquee Bars (THÔNG BÁO + MỚI MUA) -->
+        <div class="marquee-stack">
+          <div class="marquee-bar">
+            <span class="marquee-pill marquee-pill-pink">📢 THÔNG BÁO</span>
+            <div class="marquee-track-wrap">
+              <div class="marquee-track">
+                <span>🎀 KHANG HY ROBUX — Shop Bán Robux 120H, Robux Chính Hãng &amp; Gift Gamepass Mọi Game Uy Tín Hàng Đầu VN!</span>
+                <span>🎁 Nhập mã <strong>KITTY10</strong> giảm 10% • <strong>KHANGHY20</strong> giảm 20.000đ • <strong>VIP50</strong> giảm 50.000đ!</span>
+                <span>🛡️ Hỗ trợ đăng nhập Google OAuth &amp; Kết nối Cloud Database Supabase bảo mật RLS!</span>
+                <span>🎀 KHANG HY ROBUX — Shop Bán Robux 120H, Robux Chính Hãng &amp; Gift Gamepass Mọi Game Uy Tín Hàng Đầu VN!</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="marquee-bar">
+            <span class="marquee-pill marquee-pill-green">● MỚI MUA</span>
+            <div class="marquee-track-wrap">
+              <div class="marquee-track" id="liveTickerInner"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 4: Robux - Gamepass 4-Column Category Grid (Exact LunarBLX Section) -->
+        <div class="section" style="padding-top: 20px; padding-bottom: 24px;" id="catalogSection">
+          <h2 class="lunar-section-title"><span>Robux</span> - Gamepass</h2>
+          <div class="lunar-title-underline"></div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px;">
+            <input
+              type="search"
+              class="input-field"
+              id="homeCatFilter"
+              placeholder="Tìm nhóm trong Robux - Gamepass..."
+              style="min-width: 280px;"
+            />
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button class="btn btn-outline-emerald btn-sm" data-switch-view="robux-config">💎 Máy tính Robux 120h</button>
+              <button class="btn btn-primary btn-sm" data-switch-view="gamepass-shop">🔍 Quét Gamepass mọi game</button>
+            </div>
+          </div>
+
+          <div class="category-grid-4" id="homeCategoriesGrid"></div>
+
+          <!-- Voucher Promo Strip -->
+          <div class="promo-banner">
+            <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
+              <img src="images/kitty-banner.jpg" alt="Hello Kitty quà tặng giảm giá" class="promo-kitty-img" />
+              <div>
+                <h3 style="font-size: 1.12rem; font-weight: 800; margin-bottom: 4px; color: var(--text-primary);">
+                  🎀 Mã giảm giá Khang Hy Robux — Nhấn để sao chép &amp; áp dụng ngay
+                </h3>
+                <p style="font-size: 0.86rem; font-weight: 600; color: var(--text-secondary);">
+                  Áp dụng được cho cả Robux 120H, Robux Chính Hãng và Gift Gamepass mọi game!
+                </p>
+              </div>
+            </div>
+            <div class="voucher-chips" id="voucherChipsContainer"></div>
+          </div>
+        </div>
+
+        <!-- Row 5: Customer Reviews (Đánh Giá Từ Khách Hàng) -->
+        <div class="reviews-shell">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <span class="nav-icon-badge nib-pink" style="width: 40px; height: 40px; font-size: 1.1rem; border-radius: 12px;">💬</span>
+              <div>
+                <h2 style="font-size: 1.32rem; font-weight: 800;">Đánh Giá Từ Khách Hàng</h2>
+                <div style="font-size: 0.85rem; font-weight: 700; color: #d97706;">
+                  4.95/5 ★★★★★ <span style="color: var(--text-secondary);">(428 đánh giá đã xác minh mua hàng)</span>
+                </div>
+              </div>
+            </div>
+            <button class="btn btn-outline-emerald btn-sm" data-switch-view="orders">Xem lịch sử đơn hàng →</button>
+          </div>
+
+          <div class="reviews-grid" id="customerReviewsGrid"></div>
+        </div>
+
+        <!-- Row 6: 3-Column Dark Activity & Leaderboard Panels (LunarBLX Signature) -->
+        <div class="dark-activity-grid">
+          <!-- Panel 1: Top 10 Mua Robux -->
+          <div class="dark-panel">
+            <div class="dark-panel-head">
+              <h3>🏆 Top Mua Robux</h3>
+              <div style="display: flex; gap: 4px;">
+                <button class="btn btn-sm" id="topRobuxMonthBtn" style="background: var(--gradient-brand); color: #fff; padding: 4px 10px; font-size: 0.74rem;">Tháng 12</button>
+                <button class="btn btn-sm" id="topRobuxAllBtn" style="background: rgba(255,255,255,0.1); color: #fbcfe8; padding: 4px 10px; font-size: 0.74rem;">Tổng</button>
+              </div>
+            </div>
+            <div class="dark-feed-list" id="topRobuxList"></div>
+          </div>
+
+          <!-- Panel 2: Đơn hàng gần đây (Live synced with real orders!) -->
+          <div class="dark-panel">
+            <div class="dark-panel-head">
+              <h3>⚡ Đơn hàng gần đây</h3>
+              <span class="badge badge-mint">LIVE</span>
+            </div>
+            <div class="dark-feed-list" id="recentOrdersFeed"></div>
+          </div>
+
+          <!-- Panel 3: Nạp tiền gần đây -->
+          <div class="dark-panel">
+            <div class="dark-panel-head">
+              <h3>💳 Nạp tiền gần đây</h3>
+              <span class="badge badge-pink">VietQR 24/7</span>
+            </div>
+            <div class="dark-feed-list" id="recentTopupsFeed"></div>
+          </div>
+        </div>
+
+        <!-- Security Commitment Strip -->
+        <div class="security-banner" style="margin-top: 28px;">
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <span style="font-size: 1.6rem;">🛡️</span>
+            <div>
+              <h4 style="font-size: 0.96rem; font-weight: 800; color: #065f46;">
+                Bảo mật tối đa tại Khang Hy Robux — Không cày thuê, không hỏi mật khẩu
+              </h4>
+              <p style="font-size: 0.83rem; font-weight: 600; color: #047857;">
+                Mã hóa phiên AES-GCM-256 • Băm mật khẩu PBKDF2-SHA256 • Đăng nhập Google OAuth • Hỗ trợ Supabase PostgreSQL RLS.
+              </p>
+            </div>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="bannerSecurityBtn">Trung tâm Bảo mật</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         VIEW 2: MUA ROBUX — LUNARBLX 3-COLUMN DARK CONFIGURATOR + PACKAGES
+         ================================================================ -->
+    <section class="view-panel" id="view-robux-config">
+      <div class="container section" style="padding-top: 28px;">
+        <div style="text-align: center; margin-bottom: 18px;">
+          <h2 class="lunar-section-title">Mua <span>Robux</span> Tự Động</h2>
+          <div class="lunar-title-underline"></div>
+
+          <div class="mode-pill-switcher" id="robuxModeSwitcher">
+            <button class="mode-pill-btn active" data-calc-method="gamepass">💎 Robux 120h (Gamepass)</button>
+            <button class="mode-pill-btn" data-calc-method="instant">⚡ Robux Chính Hãng / Group</button>
+            <button class="mode-pill-btn" data-calc-method="giftcard">🎁 Gift Card Roblox</button>
+          </div>
+        </div>
+
+        <!-- Dark 3-Column LunarBLX Configurator -->
+        <div class="dark-workspace" id="customCalc">
+          <div class="workspace-kpi-strip">
+            <div class="ws-kpi-tile">
+              <span>Tổng Robux trong kho</span>
+              <strong style="color: #34d399;">185.400 R$</strong>
+            </div>
+            <div class="ws-kpi-tile">
+              <span>Tối đa mỗi giao dịch</span>
+              <strong>50.000 R$</strong>
+            </div>
+            <div class="ws-kpi-tile">
+              <span>Tỷ giá hiện tại</span>
+              <strong id="calcRateTag" style="color: #ff6b9d;">135.000đ / 1.000 R$</strong>
+            </div>
+            <div class="ws-kpi-tile">
+              <span>Giới hạn mỗi đơn</span>
+              <strong>100 – 50.000 R$</strong>
+            </div>
+            <div class="ws-kpi-tile" style="display: flex; align-items: center; justify-content: center;">
+              <button class="btn btn-outline-emerald btn-sm btn-block" data-switch-view="orders">🧾 Lịch sử đơn</button>
+            </div>
+          </div>
+
+          <div class="workspace-3col">
+            <!-- Column 1: Live Roblox Account Verification -->
+            <div class="ws-card">
+              <h4>
+                <span>1. Xác minh tài khoản Roblox</span>
+                <span class="badge badge-mint">API Thật</span>
+              </h4>
+              <form id="robuxScannerForm" style="display: flex; gap: 8px; margin-bottom: 10px;">
+                <input type="text" id="robuxScannerInput" class="ws-input" placeholder="Nhập Username Roblox..." autocomplete="off" />
+                <button type="submit" class="btn btn-primary btn-sm">🔍 Tìm</button>
+              </form>
+              <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px;">
+                <button type="button" class="preset-chip" data-try-roblox="Stickmasterluke">Stickmasterluke</button>
+                <button type="button" class="preset-chip" data-try-roblox="builderman">builderman</button>
+              </div>
+              <div id="robuxScannerResults"></div>
+              <div style="margin-top: 12px; padding: 11px; border-radius: 12px; background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(52, 211, 153, 0.35); font-size: 0.78rem; color: #a7f3d0;">
+                <strong>🛡️ Cam kết bảo mật:</strong> Shop KHÔNG yêu cầu mật khẩu Roblox. Quét tự động chỉ đọc Avatar, Game &amp; Gamepass công khai.
+              </div>
+            </div>
+
+            <!-- Column 2: Bidirectional Converter (R$ <-> VNĐ) + Preset Chips -->
+            <div class="ws-card">
+              <h4>
+                <span>2. Máy tính quy đổi 2 chiều</span>
+                <span class="badge badge-pink" id="calcModeLabel">Gamepass 120h</span>
+              </h4>
+
+              <div class="ws-converter-grid">
+                <div>
+                  <label style="display: block; font-size: 0.76rem; color: #f9a8d4; font-weight: 700; margin-bottom: 5px;">Số Robux thực nhận (R$)</label>
+                  <input type="number" id="calcRobuxInput" class="ws-input" value="1000" min="100" max="50000" step="50" style="font-family: var(--font-mono); color: #34d399; font-size: 1.15rem;" />
+                </div>
+                <div>
+                  <label style="display: block; font-size: 0.76rem; color: #f9a8d4; font-weight: 700; margin-bottom: 5px;">Hoặc nhập số tiền (VNĐ)</label>
+                  <input type="number" id="calcVndInput" class="ws-input" value="135000" min="10000" step="5000" style="font-family: var(--font-mono); color: #ff85b3; font-size: 1.15rem;" />
+                </div>
+              </div>
+
+              <input type="range" class="range-slider" id="calcRobuxRange" min="100" max="20000" step="100" value="1000" />
+
+              <div class="preset-chips" style="margin-top: 8px;">
+                <button class="preset-chip" data-preset="400">400 R$</button>
+                <button class="preset-chip" data-preset="800">800 R$</button>
+                <button class="preset-chip" data-preset="1700">1.700 R$</button>
+                <button class="preset-chip" data-preset="4500">4.500 R$</button>
+                <button class="preset-chip" data-preset="10000">10.000 R$</button>
+              </div>
+
+              <div id="calcGamepassTaxHint" style="padding: 11px 13px; border-radius: 12px; background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35); font-size: 0.81rem; color: #bae6fd;">
+                💡 Để nhận đủ <strong id="calcTaxNetInline">1.000 R$</strong> sau thuế 30% của Roblox, hãy tạo Gamepass với giá chính xác là <strong id="calcTaxGpInline" style="color: #ffffff; font-family: var(--font-mono);">1.429 R$</strong>.
+              </div>
+            </div>
+
+            <!-- Column 3: Live Receipt (Hóa đơn thanh toán) -->
+            <div class="ws-card">
+              <h4>
+                <span>3. Hóa đơn thanh toán</span>
+                <span style="font-size: 0.74rem; color: #f9a8d4; font-family: var(--font-mono);">LIVE</span>
+              </h4>
+
+              <div class="ws-receipt-box">
+                <div class="ws-receipt-row">
+                  <span>Tài khoản Roblox:</span>
+                  <strong id="wsReceiptUser">Chưa chọn</strong>
+                </div>
+                <div class="ws-receipt-row">
+                  <span>Robux thực nhận:</span>
+                  <strong id="calcNetOut" style="color: #34d399;">1.000 R$</strong>
+                </div>
+                <div class="ws-receipt-row" id="calcGamepassRow">
+                  <span>Giá Gamepass cần đặt:</span>
+                  <strong id="calcGpPriceOut" style="color: #38bdf8;">1.429 R$</strong>
+                </div>
+                <div class="ws-receipt-row">
+                  <span>Số dư ví hiện tại:</span>
+                  <strong id="wsWalletDisplay">250.000đ</strong>
+                </div>
+                <div class="ws-receipt-row grand">
+                  <span>TỔNG CỘNG:</span>
+                  <strong id="calcTotalVnd">135.000đ</strong>
+                </div>
+              </div>
+
+              <div style="display: flex; flex-direction: column; gap: 8px;">
+                <button class="btn btn-primary btn-block btn-lg" id="calcBuyNowBtn">
+                  🎀 Mua ngay đơn này
+                </button>
+                <button class="btn btn-secondary btn-block btn-sm" id="calcAddCartBtn" style="background: rgba(255,255,255,0.1); color: #fff; border-color: rgba(255,182,213,0.3);">
+                  🛒 Thêm vào giỏ hàng
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ready-Made Robux & Gift Card Packages Below Configurator -->
+        <div style="margin-top: 38px;">
+          <div class="section-head">
+            <div>
+              <h3 class="section-title" style="font-size: 1.45rem;">🎀 Gói Robux &amp; Gift Card Chọn Nhanh</h3>
+              <p class="section-subtitle">Các gói thiết kế sẵn kèm quà thưởng bonus cực hời.</p>
+            </div>
+          </div>
+
+          <div class="catalog-controls">
+            <div class="filter-tabs" id="categoryTabs">
+              <button class="filter-tab active" data-category="all">Tất cả gói</button>
+              <button class="filter-tab" data-category="gamepass">Robux 120h</button>
+              <button class="filter-tab" data-category="instant">Chính hãng tức thì</button>
+              <button class="filter-tab" data-category="giftcard">Gift Card Roblox</button>
+              <button class="filter-tab" data-category="combo">Combo &amp; Premium</button>
+            </div>
+
+            <div class="catalog-search-sort">
+              <input type="search" class="input-field" id="catalogSearch" placeholder="Tìm gói Robux, Kitty, Gift..." />
+              <select class="select-field" id="catalogSort" aria-label="Sắp xếp">
+                <option value="popular">Phổ biến nhất</option>
+                <option value="price-asc">Giá thấp đến cao</option>
+                <option value="price-desc">Giá cao đến thấp</option>
+                <option value="robux-desc">Nhiều Robux nhất</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="packages-grid" id="packagesGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         VIEW 3: GIFT GAMEPASS — MỌI GAME ROBLOX (LUNARBLX 3-STEP WIZARD)
+         ================================================================ -->
+    <section class="view-panel" id="view-gamepass-shop">
+      <div class="container section" style="padding-top: 28px;">
+        <h2 class="lunar-section-title">Gift <span>Gamepass</span> – Mọi Game Roblox</h2>
+        <div class="lunar-title-underline"></div>
+
+        <!-- Top Rules Box (Exact LunarBLX Style — Safe & Zero Password) -->
+        <div class="notice-card" style="margin-top: 0; margin-bottom: 22px;">
+          <div class="notice-body" style="grid-template-columns: 1fr;">
+            <div style="font-size: 0.85rem; font-weight: 700; line-height: 1.75; color: var(--text-primary);">
+              <div style="color: #059669; font-weight: 800;">● Gift Gamepass — Hỗ trợ 100% mọi tựa game trên Roblox • Tỷ giá ưu đãi chỉ 150đ / 1 R$ (Tiết kiệm 35%)</div>
+              <div style="color: #d97706;">● Thời Gian Gift: Xử lý liên tục từ 08:00 – 23:30 mỗi ngày (Ưu tiên đơn đặt trước 18:00).</div>
+              <div style="color: #e11d48;">● LƯU Ý AN TOÀN: Chỉ cần nhập đúng <strong>Roblox Username</strong> (dùng nút Kiểm tra Acc để đối chiếu Avatar). Shop <u>KHÔNG BAO GIỜ</u> yêu cầu mật khẩu Roblox!</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Split Dark-Plum 3-Step Wizard Card (LunarBLX Reference Layout) -->
+        <div class="gp-wizard-shell">
+          <div class="gp-wizard-preview" id="gpWizardPreview">
+            <img src="images/kitty-banner.jpg" alt="Tìm đúng game Roblox" id="gpWizardPreviewImg" />
+            <div style="font-weight: 800; font-size: 1rem;" id="gpWizardPreviewTitle">Tìm đúng game Roblox</div>
+            <div style="font-size: 0.8rem; color: #f9a8d4;" id="gpWizardPreviewSub">Nhập tên game, link Roblox hoặc Place ID để quét toàn bộ Gamepass</div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; justify-content: center;">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; flex-wrap: wrap; gap: 8px;">
+              <span style="font-size: 0.74rem; font-weight: 800; letter-spacing: 0.08em; color: #f9a8d4;">KHANG HY GAMEPASS SCANNER</span>
+              <span class="badge badge-mint">🛡️ Bảo mật không cần mật khẩu</span>
+            </div>
+
+            <h3 style="font-size: 1.45rem; font-weight: 800; margin-bottom: 14px;">Gift Gamepass – Mọi Game Roblox</h3>
+
+            <div class="wizard-steps-bar">
+              <div class="wizard-step-pill active" id="wizStep1"><span class="w-num">1</span> Tìm game</div>
+              <div class="wizard-step-line"></div>
+              <div class="wizard-step-pill" id="wizStep2"><span class="w-num">2</span> Chọn Gamepass</div>
+              <div class="wizard-step-line"></div>
+              <div class="wizard-step-pill" id="wizStep3"><span class="w-num">3</span> Thanh toán</div>
+            </div>
+
+            <form class="scanner-search-bar" id="gpShopSearchForm" style="margin-bottom: 10px;">
+              <input
+                type="text"
+                id="gpShopSearchInput"
+                class="ws-input"
+                placeholder="Ví dụ: Blox Fruits, Dress To Impress hoặc https://www.roblox.com/games/2753915549/Blox-Fruits"
+                autocomplete="off"
+                style="flex: 1;"
+              />
+              <button type="submit" class="btn btn-primary">
+                🔍 Tìm game
+              </button>
+            </form>
+
+            <div class="scanner-quick-tries" style="margin-bottom: 0;">
+              <span style="font-size: 0.78rem; font-weight: 700; color: #f9a8d4;">Game hot:</span>
+              <button type="button" class="preset-chip" data-gp-quick="Blox Fruits">Blox Fruits</button>
+              <button type="button" class="preset-chip" data-gp-quick="Dress To Impress">Dress To Impress</button>
+              <button type="button" class="preset-chip" data-gp-quick="Adopt Me!">Adopt Me!</button>
+              <button type="button" class="preset-chip" data-gp-quick="Pet Simulator 99">Pet Simulator 99</button>
+              <button type="button" class="preset-chip" data-gp-quick="Brookhaven RP">Brookhaven RP</button>
+              <button type="button" class="preset-chip" data-gp-quick="Fisch">Fisch</button>
+              <button type="button" class="preset-chip" data-gp-quick="https://www.roblox.com/games/2753915549/Blox-Fruits" style="background: rgba(56,189,248,0.18); color: #7dd3fc; border-color: #38bdf8;">
+                🔗 Dán link Blox Fruits
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="gpShopStatus" class="scanner-status" style="margin-top: 16px;"></div>
+
+        <!-- Matched Games Grid -->
+        <div id="gpShopGamesSection" style="display: none; margin-top: 22px;">
+          <div class="scanner-subhead">
+            <span id="gpShopGamesHeading">🎮 Kết quả tìm kiếm Game:</span>
+          </div>
+          <div class="gp-shop-games-grid" id="gpShopGamesGrid"></div>
+        </div>
+
+        <!-- Selected Game Banner + LunarBLX Filter Toolbar + Product Cards -->
+        <div id="gpShopPassesSection" style="display: none; margin-top: 24px;">
+          <div class="gp-shop-selected-banner" id="gpShopSelectedBanner"></div>
+
+          <div class="catalog-controls" style="margin-top: 18px; margin-bottom: 18px; background: #ffffff; padding: 14px 16px; border-radius: 16px; border: 1.5px solid var(--border-subtle);">
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; flex: 1;">
+              <input
+                type="search"
+                class="input-field"
+                id="gpShopFilterInput"
+                placeholder="Lọc tên Gamepass trong game..."
+              />
+              <select class="select-field" id="gpShopPriceFilter" aria-label="Chọn mức giá">
+                <option value="all">Tất cả mức giá</option>
+                <option value="under50k">Dưới 50.000đ</option>
+                <option value="50k-150k">50.000đ – 150.000đ</option>
+                <option value="over150k">Trên 150.000đ</option>
+              </select>
+              <select class="select-field" id="gpShopSortSelect" aria-label="Sắp xếp">
+                <option value="default">Thứ tự mặc định</option>
+                <option value="price-asc">Giá tăng dần</option>
+                <option value="price-desc">Giá giảm dần</option>
+              </select>
+              <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.83rem; font-weight: 700; color: var(--text-secondary); cursor: pointer;">
+                <input type="checkbox" id="gpShopOnlyForSale" checked style="accent-color: var(--kitty-red); width: 16px; height: 16px;" />
+                Đang mở bán
+              </label>
+            </div>
+            <button type="button" class="btn btn-danger btn-sm" id="gpShopResetFilterBtn">Đặt Lại</button>
+          </div>
+
+          <div class="gp-shop-passes-grid" id="gpShopPassesGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         VIEW 4: ORDER TRACKING & HISTORY
+         ================================================================ -->
+    <section class="view-panel" id="view-orders">
+      <div class="container section">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">🎀 Tra cứu &amp; Lịch sử đơn hàng</h2>
+            <p class="section-subtitle">Theo dõi trạng thái giao Robux, Gift Gamepass và sao chép mã Gift Card đã mua.</p>
+          </div>
+          <button class="btn btn-primary" data-switch-view="robux-config">+ Mua thêm Robux</button>
+        </div>
+
+        <div class="orders-toolbar">
+          <div class="filter-tabs" id="orderStatusTabs">
+            <button class="filter-tab active" data-order-status="all">Tất cả</button>
+            <button class="filter-tab" data-order-status="pending">Chờ thanh toán</button>
+            <button class="filter-tab" data-order-status="processing">Đang xử lý</button>
+            <button class="filter-tab" data-order-status="completed">Hoàn thành</button>
+            <button class="filter-tab" data-order-status="cancelled">Đã hủy</button>
+          </div>
+
+          <input
+            type="search"
+            class="input-field"
+            id="orderSearchInput"
+            placeholder="Nhập mã đơn (KH-...) hoặc Username..."
+            style="min-width: 280px;"
+          />
+        </div>
+
+        <div class="orders-list" id="ordersList"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         VIEW 5: GUIDE & FAQ
+         ================================================================ -->
+    <section class="view-panel" id="view-guide">
+      <div class="container section">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">🎀 Hướng dẫn mua Robux &amp; Gamepass an toàn (4 bước)</h2>
+            <p class="section-subtitle">Tuyệt đối không chia sẻ mật khẩu Roblox — chỉ dùng Username &amp; Gamepass công khai.</p>
+          </div>
+        </div>
+
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-num">1</div>
+            <h4>Quét Acc &amp; Chọn dịch vụ</h4>
+            <p>Nhập Roblox Username để hệ thống kiểm tra đúng Avatar thật, hoặc tìm tên/link game bất kỳ để chọn Gamepass.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">2</div>
+            <h4>Tạo Gamepass (nếu mua Robux 120h)</h4>
+            <p>Vào <strong>create.roblox.com</strong> → tạo Gamepass đúng giá hệ thống đã cộng bù 30% thuế (mua Gift Gamepass thì không cần tạo).</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">3</div>
+            <h4>Áp Voucher &amp; Thanh toán VietQR</h4>
+            <p>Áp mã <code>KITTY10</code>, <code>KHANGHY20</code> hoặc <code>VIP50</code>, thanh toán nhanh qua VietQR, MoMo hoặc Ví Khang Hy.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">4</div>
+            <h4>Nhận Robux / Gamepass tự động</h4>
+            <p>Theo dõi tiến độ realtime trong mục Lịch sử đơn. Bảo hành hoàn tiền 100% nếu đơn không thành công.</p>
+          </div>
+        </div>
+
+        <div class="section-head" style="margin-top: 24px;">
+          <div>
+            <h2 class="section-title">Câu hỏi thường gặp &amp; Chính sách Bảo mật</h2>
+            <p class="section-subtitle">Mọi thông tin về mã hóa AES-256, thuế 30% và bảo hành tại Khang Hy Robux.</p>
+          </div>
+        </div>
+
+        <div class="faq-list" id="faqList"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         VIEW 6: ADMIN DASHBOARD + SUPABASE CLOUD DATABASE
+         ================================================================ -->
+    <section class="view-panel" id="view-admin">
+      <div class="container section">
+        <div class="section-head">
+          <div>
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px;">
+              <h2 class="section-title">🎀 Quản trị Shop Khang Hy Robux</h2>
+              <span class="badge badge-amber" id="dbModeBadge">🟡 Local Demo Mode</span>
+            </div>
+            <p class="section-subtitle">Quản lý cơ sở dữ liệu Supabase Cloud, duyệt đơn hàng, thêm/xóa gói Robux và xuất báo cáo Excel.</p>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button class="btn btn-outline-emerald btn-sm" id="exportOrdersCsvBtn">📊 Xuất đơn Excel (CSV)</button>
+            <button class="btn btn-secondary btn-sm" id="exportBackupJsonBtn">📥 Backup JSON</button>
+            <button class="btn btn-danger btn-sm" id="resetDemoBtn">Khôi phục dữ liệu mẫu</button>
+          </div>
+        </div>
+
+        <!-- Cloud Database (Supabase PostgreSQL) Control Panel -->
+        <div class="panel-card" style="margin-bottom: 22px; border-color: var(--kitty-pink);">
+          <h3>
+            <span>☁️ Quản lý Cơ sở dữ liệu Cloud (Supabase PostgreSQL + RLS)</span>
+            <button type="button" class="btn btn-outline-emerald btn-sm" id="copySchemaSqlBtn">📄 Copy SQL tạo bảng (schema.sql)</button>
+          </h3>
+          <p style="font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 14px;">
+            Dán <strong>Project URL</strong> &amp; <strong>Anon Public Key</strong> từ Supabase Dashboard để đồng bộ đơn hàng, ví tiền, phân quyền Admin và bật <strong>Đăng nhập Google OAuth 2.0 thật</strong> (xem <code>SUPABASE_SETUP.md</code>).
+          </p>
+          <form id="supabaseConfigForm" class="cloud-cfg-grid">
+            <div class="form-group" style="margin-bottom: 0;">
+              <label for="sbUrlInput">Supabase Project URL</label>
+              <input type="url" id="sbUrlInput" class="input-field" placeholder="https://abcdefghijklm.supabase.co" />
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+              <label for="sbKeyInput">Supabase Anon / Publishable Key</label>
+              <input type="password" id="sbKeyInput" class="input-field" placeholder="eyJhbGciOiJIUzI1NiIs..." />
+            </div>
+            <div style="display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap;">
+              <button type="submit" class="btn btn-primary btn-sm" id="sbConnectBtn">☁️ Lưu &amp; Kết nối</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="sbSyncBtn" style="display: none;">🔄 Đồng bộ ngay</button>
+              <button type="button" class="btn btn-danger btn-sm" id="sbDisconnectBtn" style="display: none;">🔌 Ngắt kết nối</button>
+            </div>
+          </form>
+          <div id="sbConnectionStatus" style="margin-top: 10px; font-size: 0.82rem; font-weight: 700;"></div>
+
+          <form id="adminCreditWalletForm" style="display: none; margin-top: 16px; padding-top: 14px; border-top: 1.5px dashed var(--border-subtle);">
+            <div style="font-size: 0.84rem; font-weight: 800; color: var(--kitty-red); margin-bottom: 10px;">
+              💰 Cộng tiền Ví khách hàng (Server RPC — chỉ tài khoản Admin trên Supabase mới thực hiện được):
+            </div>
+            <div class="cloud-cfg-grid">
+              <input type="email" id="creditEmailInput" class="input-field" placeholder="Email khách hàng (VD: khach@gmail.com)" required />
+              <input type="number" id="creditAmountInput" class="input-field" min="1000" step="1000" placeholder="Số tiền VNĐ (VD: 100000)" required />
+              <button type="submit" class="btn btn-primary btn-sm">+ Cộng tiền Ví</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="kpi-grid" id="adminKpiGrid"></div>
+
+        <div class="admin-grid">
+          <div class="panel-card">
+            <h3>
+              Danh sách đơn hàng gần đây
+              <span class="badge badge-pink" id="adminOrderCount">0 đơn</span>
+            </h3>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Mã đơn</th>
+                    <th>Roblox User</th>
+                    <th>Robux</th>
+                    <th>Tổng tiền</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="adminOrdersTbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 20px;">
+            <div class="panel-card">
+              <h3>Thêm gói Robux mới</h3>
+              <form id="adminAddPackageForm">
+                <div class="form-group">
+                  <label for="pkgNameInput">Tên gói</label>
+                  <input type="text" id="pkgNameInput" class="input-field" placeholder="VD: Gói Kitty 10,000 Robux" required />
+                </div>
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="pkgCategoryInput">Danh mục</label>
+                    <select id="pkgCategoryInput" class="select-field">
+                      <option value="gamepass">Robux 120h</option>
+                      <option value="instant">Chính hãng tức thì</option>
+                      <option value="giftcard">Gift Card Roblox</option>
+                      <option value="combo">Combo &amp; Premium</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="pkgBadgeInput">Nhãn nổi bật</label>
+                    <input type="text" id="pkgBadgeInput" class="input-field" placeholder="VD: SIÊU CƯNG" value="MỚI" />
+                  </div>
+                </div>
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="pkgRobuxInput">Số Robux</label>
+                    <input type="number" id="pkgRobuxInput" class="input-field" min="100" placeholder="1000" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="pkgBonusInput">Robux tặng thêm</label>
+                    <input type="number" id="pkgBonusInput" class="input-field" min="0" value="0" />
+                  </div>
+                </div>
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="pkgPriceInput">Giá bán (VNĐ)</label>
+                    <input type="number" id="pkgPriceInput" class="input-field" min="1000" step="1000" placeholder="135000" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="pkgOldPriceInput">Giá gốc (VNĐ)</label>
+                    <input type="number" id="pkgOldPriceInput" class="input-field" min="1000" step="1000" placeholder="165000" />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="pkgDescInput">Mô tả ngắn</label>
+                  <input type="text" id="pkgDescInput" class="input-field" placeholder="Mô tả quyền lợi gói..." />
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">+ Thêm gói vào Cửa hàng</button>
+              </form>
+            </div>
+
+            <div class="panel-card">
+              <h3>Quản lý gói hiện có</h3>
+              <div id="adminPackagesList" style="display: flex; flex-direction: column; gap: 10px; max-height: 300px; overflow-y: auto;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Deep Berry Footer (LunarBLX Style x Hello Kitty) -->
+  <footer class="footer" style="background: linear-gradient(160deg, #241023 0%, #150816 100%); color: #fbcfe8; border-top: 3px solid var(--kitty-pink);">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="brand" style="margin-bottom: 12px;">
+            <div class="brand-icon" aria-hidden="true">
+              <img src="images/kitty-hero.jpg" alt="Khang Hy Robux Hello Kitty" class="brand-kitty-img" />
+            </div>
+            <div class="brand-text">
+              <div class="brand-main" style="color: #ffffff;">Khang Hy <span style="color: #ff6b9d;">Robux</span></div>
+              <div class="brand-sub" style="color: #f9a8d4;">🎀 KITTY SAFE SHOP</div>
+            </div>
+          </div>
+          <p style="font-size: 0.85rem; font-weight: 600; color: #f5d0e6; max-width: 320px;">
+            Shop bán Robux 120H, Robux Chính Hãng &amp; Gift Gamepass mọi game Roblox uy tín hàng đầu Việt Nam — bảo mật thông tin tuyệt đối!
+          </p>
+        </div>
+        <div>
+          <h4 style="color: #ff85b3;">Sản phẩm chính</h4>
+          <ul style="color: #f5d0e6;">
+            <li><button data-switch-view="robux-config" style="color: inherit;">Robux 120h (Chịu 30% thuế)</button></li>
+            <li><button data-switch-view="robux-config" style="color: inherit;">Robux Chính Hãng / Gift Card</button></li>
+            <li><button data-switch-view="gamepass-shop" style="color: inherit;">Gift Gamepass Mọi Game</button></li>
+            <li><button data-switch-view="orders" style="color: inherit;">Tra cứu mã đơn hàng</button></li>
+          </ul>
+        </div>
+        <div>
+          <h4 style="color: #ff85b3;">Hỗ trợ &amp; Bảo mật</h4>
+          <ul style="color: #f5d0e6;">
+            <li><button data-switch-view="guide" style="color: inherit;">Hướng dẫn mua Robux</button></li>
+            <li><button id="footerSecurityBtn" style="color: inherit;">Trung tâm Bảo mật AES-256</button></li>
+            <li><button data-switch-view="admin" style="color: inherit;">Quản trị &amp; Supabase Cloud</button></li>
+          </ul>
+        </div>
+        <div>
+          <h4 style="color: #ff85b3;">Liên hệ hỗ trợ 24/7</h4>
+          <p style="font-size: 0.84rem; color: #f5d0e6; margin-bottom: 12px;">
+            Hỗ trợ trực tiếp 08:00 – 23:30 hàng ngày. Cam kết hoàn tiền 100% nếu lỗi đơn!
+          </p>
+          <button class="btn btn-primary btn-sm" id="footerSupportBtn">💬 Mở hộp hỗ trợ nhanh</button>
+        </div>
+      </div>
+
+      <div class="footer-bottom" style="border-top-color: rgba(255, 182, 213, 0.2); color: #f9a8d4;">
+        <span>© 2026 Khang Hy Robux. Tất cả quyền được bảo lưu.</span>
+        <span>Phát triển bởi KHANG HY ROBUX • Hello Kitty Edition v2.0</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating Global Support Widget (Bottom-Right like LunarBLX) -->
+  <div class="floating-widgets">
+    <button class="support-fab" id="openSupportFab" title="Mở hỗ trợ Khang Hy Robux">
+      <span>💬</span>
+      <span>Hỗ trợ Khang Hy</span>
+    </button>
+  </div>
+
+  <!-- Overlay -->
+  <div class="overlay" id="overlay"></div>
+
+  <!-- Slide-over Cart Drawer -->
+  <aside class="drawer" id="cartDrawer" aria-label="Giỏ hàng">
+    <div class="drawer-header">
+      <h3 style="font-size: 1.12rem; font-weight: 800;">🎀 Giỏ hàng của bạn</h3>
+      <button class="close-btn" id="closeCartBtn" aria-label="Đóng giỏ hàng">&times;</button>
+    </div>
+
+    <div class="drawer-body" id="cartItemsContainer"></div>
+
+    <div class="drawer-footer">
+      <div style="display: flex; gap: 8px; margin-bottom: 10px;">
+        <input type="text" class="input-field" id="drawerVoucherInput" placeholder="Nhập mã giảm giá (VD: KITTY10)" style="flex: 1; text-transform: uppercase;" />
+        <button class="btn btn-outline-emerald btn-sm" id="drawerApplyVoucherBtn">Áp dụng</button>
+      </div>
+      <div id="drawerVoucherMsg" style="font-size: 0.78rem; font-weight: 700; margin-bottom: 10px; min-height: 18px;"></div>
+
+      <div class="calc-summary" style="margin-bottom: 14px;">
+        <div class="calc-row">
+          <span>Tổng Robux nhận được:</span>
+          <strong id="drawerTotalRobux" style="color: var(--kitty-sky);">0 R$</strong>
+        </div>
+        <div class="calc-row" id="drawerDiscountRow" style="display: none;">
+          <span>Giảm giá Voucher:</span>
+          <strong id="drawerDiscountVal" style="color: var(--kitty-mint);">-0đ</strong>
+        </div>
+        <div class="calc-row total">
+          <span>Thanh toán:</span>
+          <strong id="drawerTotalPrice">0đ</strong>
+        </div>
+      </div>
+
+      <button class="btn btn-primary btn-block btn-lg" id="proceedCheckoutBtn">
+        Tiến hành thanh toán
+      </button>
+    </div>
+  </aside>
+
+  <!-- LunarBLX-Style Buy Gamepass Item Modal -->
+  <div class="modal" id="gpBuyModal" role="dialog" aria-modal="true" aria-labelledby="gpBuyModalTitle">
+    <div class="modal-dialog" style="width: min(640px, 100%);">
+      <div class="modal-header">
+        <h3 id="gpBuyModalTitle" style="font-size: 1.12rem; font-weight: 800;">🎮 Mua Gamepass</h3>
+        <button class="close-btn" data-close-modal="gpBuyModal" aria-label="Đóng">&times;</button>
+      </div>
+      <div class="modal-body" id="gpBuyModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Checkout & QR Payment Modal -->
+  <div class="modal" id="checkoutModal" role="dialog" aria-modal="true" aria-labelledby="checkoutModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="checkoutModalTitle" style="font-size: 1.15rem; font-weight: 800;">Thanh toán đơn hàng Robux</h3>
+        <button class="close-btn" data-close-modal="checkoutModal" aria-label="Đóng">&times;</button>
+      </div>
+      <div class="modal-body" id="checkoutModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Auth Modal (Google Sign-In + Email/Password PBKDF2) -->
+  <div class="modal" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="modal-dialog" style="width: min(490px, 100%);">
+      <div class="modal-header">
+        <h3 id="authModalTitle" style="font-size: 1.14rem; font-weight: 800;">🎀 Đăng nhập Khang Hy Robux</h3>
+        <button class="close-btn" data-close-modal="authModal" aria-label="Đóng">&times;</button>
+      </div>
+      <div class="modal-body" id="authModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Security Center & Profile Modal -->
+  <div class="modal" id="securityModal" role="dialog" aria-modal="true" aria-labelledby="securityModalTitle">
+    <div class="modal-dialog" style="width: min(560px, 100%);">
+      <div class="modal-header">
+        <h3 id="securityModalTitle" style="font-size: 1.14rem; font-weight: 800;">🛡️ Trung tâm Bảo mật &amp; Hồ sơ</h3>
+        <button class="close-btn" data-close-modal="securityModal" aria-label="Đóng">&times;</button>
+      </div>
+      <div class="modal-body" id="securityModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Wallet Top-up Modal -->
+  <div class="modal" id="walletModal" role="dialog" aria-modal="true" aria-labelledby="walletModalTitle">
+    <div class="modal-dialog" style="width: min(460px, 100%);">
+      <div class="modal-header">
+        <h3 id="walletModalTitle" style="font-size: 1.12rem; font-weight: 800;">🎀 Nạp Ví Khang Hy Robux (Demo)</h3>
+        <button class="close-btn" data-close-modal="walletModal" aria-label="Đóng">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 0.88rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 16px;">
+          Số dư hiện tại: <strong id="walletModalBalance" style="color: var(--kitty-red); font-family: var(--font-mono);">250.000đ</strong>.
+          Chọn mệnh giá nạp nhanh để trải nghiệm thanh toán 1 chạm:
+        </p>
+        <div class="payment-methods" style="margin-bottom: 18px;">
+          <button class="pay-option" data-topup-amount="100000">
+            <strong>+100.000đ</strong>
+            <span>Nạp nhanh demo</span>
+          </button>
+          <button class="pay-option" data-topup-amount="200000">
+            <strong>+200.000đ</strong>
+            <span>Nạp nhanh demo</span>
+          </button>
+          <button class="pay-option" data-topup-amount="500000">
+            <strong>+500.000đ</strong>
+            <span>Nạp nhanh demo</span>
+          </button>
+          <button class="pay-option" data-topup-amount="1000000">
+            <strong>+1.000.000đ</strong>
+            <span>Nạp nhanh demo</span>
+          </button>
+        </div>
+        <button class="btn btn-secondary btn-block" data-close-modal="walletModal">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div class="toast-stack" id="toastStack"></div>
+
+  <script src="js/security.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/roblox-scanner.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
