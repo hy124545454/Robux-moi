@@ -34,7 +34,10 @@
     gpShopOnlyForSale: true,
     gpShopSort: 'default',
     homeCatQuery: '',
-    topRobuxPeriod: 'month'
+    topRobuxPeriod: 'month',
+    chatOpen: false,
+    chatPollTimer: null,
+    adminSelectedThreadId: ''
   };
 
   const CATEGORY_LABELS = {
@@ -1823,7 +1826,10 @@
     renderCartDrawer();
     if (uiState.activeView === 'orders') renderOrdersView();
     if (uiState.activeView === 'guide') renderFaq();
-    if (uiState.activeView === 'admin') renderAdminView();
+    if (uiState.activeView === 'admin') {
+      renderAdminView();
+      loadAdminChatInbox(true);
+    }
   }
 
   // ========================================================================
@@ -1845,15 +1851,30 @@
     const footerSecBtn = document.getElementById('footerSecurityBtn');
     if (footerSecBtn) footerSecBtn.addEventListener('click', openSecurityCenterModal);
 
-    // Floating Support FAB & Footer Support button
-    const openSupport = () => {
-      switchView('guide');
-      showToast('Khang Hy Robux hỗ trợ 08:00 – 23:30 hàng ngày 🎀');
+    // Floating Support Chatbox Toggle
+    const chatboxEl = document.getElementById('customerChatbox');
+    const toggleChatbox = (forceOpen) => {
+      if (!chatboxEl) return;
+      uiState.chatOpen = typeof forceOpen === 'boolean' ? forceOpen : !uiState.chatOpen;
+      chatboxEl.classList.toggle('open', uiState.chatOpen);
+      if (uiState.chatOpen) {
+        loadCustomerChatMessages();
+        if (!uiState.chatPollTimer) {
+          uiState.chatPollTimer = setInterval(() => {
+            if (uiState.chatOpen) loadCustomerChatMessages(true);
+            if (uiState.activeView === 'admin') loadAdminChatInbox(true);
+          }, 4000);
+        }
+      }
     };
     const fab = document.getElementById('openSupportFab');
-    if (fab) fab.addEventListener('click', openSupport);
+    if (fab) fab.addEventListener('click', () => toggleChatbox());
+    const closeChatBtn = document.getElementById('closeChatboxBtn');
+    if (closeChatBtn) closeChatBtn.addEventListener('click', () => toggleChatbox(false));
     const fSup = document.getElementById('footerSupportBtn');
-    if (fSup) fSup.addEventListener('click', openSupport);
+    if (fSup) fSup.addEventListener('click', () => toggleChatbox(true));
+
+    initSupportChatHandlers();
 
     // TOP Nạp / Nạp nhanh tab switcher
     document.querySelectorAll('[data-dep-tab]').forEach((btn) => {
@@ -2894,6 +2915,209 @@
       closeAllOverlays();
       showToast('Đổi mật khẩu thành công! Chào mừng bạn quay lại Khang Hy Robux 🎀');
     });
+  }
+
+  // ========================================================================
+  // LIVE CUSTOMER SUPPORT CHAT + ADMIN INBOX (WITH "✓✓ ĐÃ XEM" READ RECEIPTS)
+  // ========================================================================
+  function getCustomerThreadId() {
+    const u = Store.getState().currentUser;
+    if (u && u.email) return 'user_' + u.email.toLowerCase();
+    let guestId = localStorage.getItem('khanghy_guest_chat_id');
+    if (!guestId) {
+      guestId = 'guest_' + Math.random().toString(36).slice(2, 10);
+      localStorage.setItem('khanghy_guest_chat_id', guestId);
+    }
+    return guestId;
+  }
+
+  function formatShortTime(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    return d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  async function loadCustomerChatMessages(silent = false) {
+    const host = document.getElementById('customerChatMessages');
+    if (!host || !Supa || !Store.getState().cloudMode) return;
+
+    const threadId = getCustomerThreadId();
+    const msgs = await Supa.fetchChatMessages(threadId);
+
+    if (!msgs.length) {
+      host.innerHTML = `
+        <div class="chat-bubble-wrap theirs">
+          <div class="chat-bubble">🎀 Xin chào! Bạn cần hỗ trợ nạp Robux, tìm Gamepass hay kiểm tra đơn hàng? Nhắn ngay bên dưới nhé!</div>
+          <div class="chat-meta">Admin Khang Hy</div>
+        </div>
+      `;
+      return;
+    }
+
+    const wasAtBottom = host.scrollHeight - host.scrollTop - host.clientHeight < 60;
+    host.innerHTML = msgs
+      .map((m) => {
+        const isMine = m.sender_role === 'customer';
+        const seenHtml = isMine
+          ? m.seen_at
+            ? `<span class="chat-seen-tag">✓✓ Đã xem (${formatShortTime(m.seen_at)})</span>`
+            : `<span>✓ Đã gửi</span>`
+          : `<span>🎀 Admin</span>`;
+        return `
+          <div class="chat-bubble-wrap ${isMine ? 'mine' : 'theirs'}">
+            <div class="chat-bubble">${Sec.escapeHtml(m.message)}</div>
+            <div class="chat-meta">${formatShortTime(m.created_at)} • ${seenHtml}</div>
+          </div>
+        `;
+      })
+      .join('');
+
+    if (!silent || wasAtBottom) {
+      host.scrollTop = host.scrollHeight;
+    }
+  }
+
+  async function loadAdminChatInbox(silent = false) {
+    const threadsHost = document.getElementById('adminChatThreadsList');
+    const msgsHost = document.getElementById('adminChatMessages');
+    const replyForm = document.getElementById('adminChatReplyForm');
+    if (!threadsHost || !msgsHost || !Supa || !Store.getState().cloudMode) return;
+
+    const u = Store.getState().currentUser;
+    if (!u || u.role !== 'admin') {
+      threadsHost.innerHTML = `<div class="empty-state" style="padding: 18px; font-size: 0.82rem;">Hãy đăng nhập bằng tài khoản <strong>Admin</strong> để xem và trả lời tin nhắn khách hàng.</div>`;
+      return;
+    }
+
+    const allMsgs = await Supa.fetchAllChatMessagesAdmin();
+    if (!allMsgs.length) {
+      threadsHost.innerHTML = `<div class="empty-state" style="padding: 18px; font-size: 0.82rem;">Chưa có tin nhắn khách hàng nào.</div>`;
+      return;
+    }
+
+    // Group messages by thread_id
+    const threadMap = new Map();
+    for (const m of allMsgs) {
+      if (!threadMap.has(m.thread_id)) {
+        threadMap.set(m.thread_id, { threadId: m.thread_id, name: m.sender_name, msgs: [], unread: 0 });
+      }
+      const t = threadMap.get(m.thread_id);
+      t.msgs.push(m);
+      if (m.sender_role === 'customer') {
+        t.name = m.sender_name || t.name;
+        if (!m.seen_at) t.unread += 1;
+      }
+    }
+
+    const threads = Array.from(threadMap.values()).sort((a, b) => {
+      const aLast = a.msgs[a.msgs.length - 1].created_at;
+      const bLast = b.msgs[b.msgs.length - 1].created_at;
+      return bLast.localeCompare(aLast);
+    });
+
+    threadsHost.innerHTML = threads
+      .map((t) => {
+        const last = t.msgs[t.msgs.length - 1];
+        const isActive = uiState.adminSelectedThreadId === t.threadId;
+        return `
+          <button type="button" class="admin-thread-item ${isActive ? 'active' : ''}" data-admin-thread="${Sec.escapeHtml(t.threadId)}">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 3px;">
+              <strong style="font-size: 0.85rem;">${Sec.escapeHtml(t.name)}</strong>
+              ${t.unread > 0 ? `<span class="badge badge-red">${t.unread} mới</span>` : `<span style="font-size: 0.7rem; color: #059669; font-weight: 800;">✓✓ Đã xem</span>`}
+            </div>
+            <div style="font-size: 0.76rem; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+              ${Sec.escapeHtml(last.message)}
+            </div>
+          </button>
+        `;
+      })
+      .join('');
+
+    threadsHost.querySelectorAll('[data-admin-thread]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        uiState.adminSelectedThreadId = btn.dataset.adminThread;
+        // Mark all customer messages in this thread as "Đã xem" on Supabase!
+        await Supa.adminMarkChatSeen(uiState.adminSelectedThreadId);
+        await loadAdminChatInbox(false);
+      });
+    });
+
+    if (uiState.adminSelectedThreadId && threadMap.has(uiState.adminSelectedThreadId)) {
+      const activeThread = threadMap.get(uiState.adminSelectedThreadId);
+      if (replyForm) replyForm.style.display = 'flex';
+      if (activeThread.unread > 0) {
+        await Supa.adminMarkChatSeen(uiState.adminSelectedThreadId);
+      }
+
+      msgsHost.innerHTML = activeThread.msgs
+        .map((m) => {
+          const isAdmin = m.sender_role === 'admin';
+          return `
+            <div class="chat-bubble-wrap ${isAdmin ? 'mine' : 'theirs'}">
+              <div class="chat-bubble">${Sec.escapeHtml(m.message)}</div>
+              <div class="chat-meta">${Sec.escapeHtml(m.sender_name)} • ${formatShortTime(m.created_at)}${!isAdmin && m.seen_at ? ' • <span class="chat-seen-tag">✓✓ Đã xem</span>' : ''}</div>
+            </div>
+          `;
+        })
+        .join('');
+      if (!silent) msgsHost.scrollTop = msgsHost.scrollHeight;
+    }
+  }
+
+  function initSupportChatHandlers() {
+    const custForm = document.getElementById('customerChatForm');
+    const custInput = document.getElementById('customerChatInput');
+    if (custForm && custInput) {
+      custForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const text = custInput.value.trim();
+        if (!text) return;
+        const u = Store.getState().currentUser;
+        custInput.value = '';
+        const res = await Supa.sendChatMessage({
+          threadId: getCustomerThreadId(),
+          userId: u ? u.id : null,
+          senderRole: 'customer',
+          senderName: u ? u.name : 'Khách ghé thăm',
+          message: text
+        });
+        if (!res.ok) {
+          showToast(res.error || 'Không gửi được tin nhắn.', true);
+          return;
+        }
+        await loadCustomerChatMessages(false);
+      });
+    }
+
+    const adminReplyForm = document.getElementById('adminChatReplyForm');
+    const adminReplyInput = document.getElementById('adminChatReplyInput');
+    if (adminReplyForm && adminReplyInput) {
+      adminReplyForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const text = adminReplyInput.value.trim();
+        if (!text || !uiState.adminSelectedThreadId) return;
+        const u = Store.getState().currentUser;
+        adminReplyInput.value = '';
+        const res = await Supa.sendChatMessage({
+          threadId: uiState.adminSelectedThreadId,
+          userId: u ? u.id : null,
+          senderRole: 'admin',
+          senderName: 'Admin Khang Hy',
+          message: text
+        });
+        if (!res.ok) {
+          showToast(res.error || 'Không gửi được phản hồi.', true);
+          return;
+        }
+        await loadAdminChatInbox(false);
+      });
+    }
+
+    const refreshBtn = document.getElementById('adminRefreshChatBtn');
+    if (refreshBtn) {
+      refreshBtn.addEventListener('click', () => loadAdminChatInbox(false));
+    }
   }
 
   // Bootstrap App

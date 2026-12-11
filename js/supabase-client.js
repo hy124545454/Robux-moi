@@ -498,6 +498,54 @@
     return { ok: true };
   }
 
+  // Live Support Chat with Read Receipts ("Đã xem")
+  async function fetchChatMessages(threadId) {
+    const res = await apiFetch(
+      `/rest/v1/kh_support_messages?thread_id=eq.${encodeURIComponent(threadId)}&select=*&order=created_at.asc&limit=100`,
+      { method: 'GET' },
+      true
+    );
+    return res.ok && Array.isArray(res.data) ? res.data : [];
+  }
+
+  async function fetchAllChatMessagesAdmin() {
+    const res = await apiFetch(
+      '/rest/v1/kh_support_messages?select=*&order=created_at.asc&limit=300',
+      { method: 'GET' },
+      true
+    );
+    return res.ok && Array.isArray(res.data) ? res.data : [];
+  }
+
+  async function sendChatMessage({ threadId, userId, senderRole, senderName, message }) {
+    return apiFetch(
+      '/rest/v1/kh_support_messages',
+      {
+        method: 'POST',
+        headers: { Prefer: 'return=representation' },
+        body: JSON.stringify({
+          thread_id: threadId,
+          user_id: userId || null,
+          sender_role: senderRole,
+          sender_name: senderName || 'Khách hàng',
+          message: String(message || '').trim()
+        })
+      },
+      true
+    );
+  }
+
+  async function adminMarkChatSeen(threadId) {
+    return apiFetch(
+      '/rest/v1/rpc/kh_admin_mark_chat_seen',
+      {
+        method: 'POST',
+        body: JSON.stringify({ p_thread_id: threadId })
+      },
+      true
+    );
+  }
+
   global.KhangHySupabase = {
     getConfig,
     isConfigured,
@@ -520,6 +568,10 @@
     adminUpdateOrderStatus,
     adminAddPackage,
     adminDeletePackage,
-    adminCreditWallet
+    adminCreditWallet,
+    fetchChatMessages,
+    fetchAllChatMessagesAdmin,
+    sendChatMessage,
+    adminMarkChatSeen
   };
 })(window);

@@ -829,6 +829,27 @@
             </div>
           </div>
         </div>
+        <!-- Admin Live Customer Support Chat Inbox (Auto-marks "Đã xem") -->
+        <div class="panel-card" style="margin-top: 22px; border-color: var(--kitty-pink);">
+          <h3>
+            <span>💬 Hộp thư Chăm sóc Khách hàng (Mở là tự báo "✓✓ Đã xem" cho khách)</span>
+            <button type="button" class="btn btn-outline-emerald btn-sm" id="adminRefreshChatBtn">🔄 Tải tin mới</button>
+          </h3>
+          <div class="admin-chat-grid">
+            <div class="admin-chat-threads" id="adminChatThreadsList">
+              <div class="empty-state" style="padding: 20px;">Chưa có tin nhắn khách hàng nào.</div>
+            </div>
+            <div class="admin-chat-room">
+              <div class="admin-chat-messages" id="adminChatMessages">
+                <div class="empty-state" style="padding: 28px;">Chọn một khách hàng bên trái để xem tin nhắn (hệ thống tự động báo <strong>✓✓ Đã xem</strong> bên khách).</div>
+              </div>
+              <form class="chat-input-bar" id="adminChatReplyForm" style="display: none;">
+                <input type="text" id="adminChatReplyInput" class="input-field" placeholder="Nhập câu trả lời cho khách hàng..." required style="flex: 1;" />
+                <button type="submit" class="btn btn-primary btn-sm">Gửi 🎀</button>
+              </form>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   </main>
@@ -884,9 +905,27 @@
     </div>
   </footer>
 
-  <!-- Floating Global Support Widget (Bottom-Right like LunarBLX) -->
+  <!-- Floating Global Support Chatbox Widget (Bottom-Right Hello Kitty Live Chat) -->
   <div class="floating-widgets">
-    <button class="support-fab" id="openSupportFab" title="Mở hỗ trợ Khang Hy Robux">
+    <div class="kitty-chatbox" id="customerChatbox" aria-label="Hộp chat hỗ trợ Khang Hy Robux">
+      <div class="chatbox-head">
+        <div style="display: flex; align-items: center; gap: 9px;">
+          <img src="images/kitty-hero.jpg" alt="Admin Khang Hy" style="width: 32px; height: 32px; border-radius: 50%; border: 2px solid #fff; object-fit: cover;" />
+          <div>
+            <div style="font-weight: 800; font-size: 0.9rem; line-height: 1.1;">🎀 CSKH Khang Hy Robux</div>
+            <div style="font-size: 0.7rem; opacity: 0.92;">● Trực tuyến • Hỗ trợ 08:00 – 23:30</div>
+          </div>
+        </div>
+        <button class="close-btn" id="closeChatboxBtn" style="width: 28px; height: 28px; font-size: 1rem; background: rgba(255,255,255,0.22); color: #fff;" aria-label="Đóng chat">&times;</button>
+      </div>
+      <div class="chatbox-messages" id="customerChatMessages"></div>
+      <form class="chat-input-bar" id="customerChatForm">
+        <input type="text" id="customerChatInput" class="input-field" placeholder="Nhắn cho shop Khang Hy..." autocomplete="off" required style="flex: 1; padding: 9px 12px;" />
+        <button type="submit" class="btn btn-primary btn-sm">Gửi</button>
+      </form>
+    </div>
+
+    <button class="support-fab" id="openSupportFab" title="Mở hộp chat hỗ trợ Khang Hy Robux">
       <span>💬</span>
       <span>Hỗ trợ Khang Hy</span>
     </button>
