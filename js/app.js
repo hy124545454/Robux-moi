@@ -45,8 +45,8 @@
   const BANK_CONFIG = {
     bankId: 'MB', // Mã ngân hàng VietQR (MB, VCB, TCB, ACB, BIDV, TPB...)
     bankName: 'MB Bank (Quân Đội)',
-    accountNo: '888866669999',
-    accountName: 'KHANG HY ROBUX VN'
+    accountNo: '04566002732468',
+    accountName: 'TRAN KHANG HY'
   };
 
   const CATEGORY_LABELS = {
