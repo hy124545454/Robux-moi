@@ -573,12 +573,6 @@
       notify();
     },
 
-    topUpWallet(amount) {
-      if (!amount || amount <= 0) return;
-      state.walletBalance += amount;
-      notify();
-    },
-
     // ======================================================================
     // ORDER OPERATIONS
     // ======================================================================

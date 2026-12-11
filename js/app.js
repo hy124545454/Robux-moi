@@ -2026,14 +2026,6 @@
         return;
       }
 
-      const topupBtn = e.target.closest('[data-topup-amount]');
-      if (topupBtn) {
-        const amt = Number(topupBtn.dataset.topupAmount);
-        Store.topUpWallet(amt);
-        showToast(`Đã nạp thành công +${Store.formatVND(amt)} vào Ví Khang Hy Robux!`);
-        return;
-      }
-
       const reopenQrBtn = e.target.closest('[data-reopen-qr]');
       if (reopenQrBtn) {
         const order = Store.getState().orders.find((o) => o.id === reopenQrBtn.dataset.reopenQr);
